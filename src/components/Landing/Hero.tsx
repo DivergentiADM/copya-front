@@ -20,7 +20,7 @@ export const Hero: React.FC<HeroProps> = ({ onGetStarted }) => {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="mb-8">
-          <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md rounded-full px-6 py-3 text-white/90 text-sm font-medium">
+          <div className="inline-flex m-24 items-center space-x-2 bg-white/10 backdrop-blur-md rounded-full px-6 py-3 text-white/90 text-sm font-medium">
             <Sparkles className="h-4 w-4" />
             <span>Impulsado por Tecnología de IA Avanzada</span>
           </div>

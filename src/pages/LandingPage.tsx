@@ -19,7 +19,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onLogin 
       <main>
         <Hero onGetStarted={onGetStarted} />
         
-        <section id="features">
+        <section id="features" >
           <Features />
         </section>
         
