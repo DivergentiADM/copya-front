@@ -10,12 +10,16 @@ interface LoginFormProps {
 
 export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
   const [showPassword, setShowPassword] = useState(false);
-  const { login, loading, error } = useUserStore();
+  const { login, signInWithGoogle, loading, error } = useUserStore();
   
   const { register, handleSubmit, formState: { errors } } = useForm<LoginCredentials>();
 
   const onSubmit = async (data: LoginCredentials) => {
     await login(data);
+  };
+
+  const handleGoogleSignIn = async () => {
+    await signInWithGoogle();
   };
 
   return (
@@ -91,6 +95,27 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
             {loading ? 'Iniciando Sesión...' : 'Iniciar Sesión'}
           </button>
         </form>
+
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-gray-300"></div>
+          </div>
+          <div className="relative flex justify-center text-sm">
+            <span className="px-2 bg-white text-gray-500">O continúa con</span>
+          </div>
+        </div>
+
+        <div>
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={loading}
+            className="w-full flex items-center justify-center py-3 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          >
+            <svg className="w-5 h-5 mr-2" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 381.5 512 244 512 109.8 512 0 402.2 0 256S109.8 0 244 0c73.2 0 136.3 29.3 182.4 75.9L364.4 152c-26.2-25.1-60.4-41.6-100.3-41.6-83.2 0-151.2 67.8-151.2 151.2s68 151.2 151.2 151.2c97.2 0 130.3-72.2 134.2-108.2H244v-74.6h236.6c2.5 12.8 3.9 26.3 3.9 40.4z"></path></svg>
+            Iniciar sesión con Google
+          </button>
+        </div>
 
         <div className="mt-8 text-center">
           <p className="text-gray-600">

@@ -1,108 +1,137 @@
-import axios from 'axios';
 import { LoginCredentials, User, SocialAccount, ContentIdea, ScheduledPost } from '../types';
 
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
-// Create axios instance
-const api = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
+interface RequestOptions extends RequestInit {
+  token?: string;
+  body?: any; // Allow any type for body
+}
+
+let authToken: string | null = localStorage.getItem('token');
+
+async function fetchData<T>(url: string, options: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-  },
-});
+    ...(options.headers as Record<string, string> || {}),
+  };
 
-// Add auth token to requests
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (authToken) {
+    headers['Authorization'] = `Bearer ${authToken}`;
   }
-  return config;
-});
+
+  if (options.token) {
+    headers['Authorization'] = `Bearer ${options.token}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${url}`, {
+    ...options,
+    headers,
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ message: response.statusText }));
+    throw new Error(errorData.message || 'Something went wrong');
+  }
+
+  return response.json();
+}
 
 // Auth API
 export const authAPI = {
+  setAuthToken: (token: string | null) => {
+    authToken = token;
+  },
+
+  firebaseLogin: async (idToken: string, userData?: Partial<User>) => {
+    return fetchData<{ user: User; token: string; expiresIn: string }>('/auth/firebase-login', {
+      method: 'POST',
+      token: idToken, // Pass idToken directly as a special option
+      body: userData, // Pass additional user data in the body
+    });
+  },
+
   login: async (credentials: LoginCredentials) => {
-    const response = await api.post('/auth/login', credentials);
-    return response.data;
+    return fetchData<{ user: User; token: string; expiresIn: string }>('/auth/login', {
+      method: 'POST',
+      body: credentials,
+    });
   },
 
   register: async (userData: Partial<User>) => {
-    const response = await api.post('/auth/register', userData);
-    return response.data;
+    return fetchData<{ user: User; token: string; expiresIn: string }>('/auth/register', {
+      method: 'POST',
+      body: userData,
+    });
   },
 
   getProfile: async () => {
-    const response = await api.get('/auth/profile');
-    return response.data;
+    return fetchData<{ user: User }>('/auth/profile');
   },
 
-  updateProfile: async (data: any) => {
-    const response = await api.put('/auth/profile', data);
-    return response.data;
+  updateProfile: async (userId: string, data: any) => {
+    return fetchData<{ user: User }>(`/auth/profile/${userId}`, {
+      method: 'PUT',
+      body: data,
+    });
   },
 };
 
 // Social Media API
 export const socialAPI = {
   getAccounts: async (): Promise<{ accounts: SocialAccount[] }> => {
-    const response = await api.get('/social/accounts');
-    return response.data;
+    return fetchData<{ accounts: SocialAccount[] }>('/social/accounts');
   },
 
   connectAccount: async (platform: string, credentials: any) => {
-    const response = await api.post('/social/connect', {
-      platform,
-      username: credentials.username,
-      accessToken: credentials.accessToken || 'demo-token-123',
+    return fetchData<{ message: string }>('/social/connect', {
+      method: 'POST',
+      body: { platform, username: credentials.username, accessToken: credentials.accessToken || 'demo-token-123' },
     });
-    return response.data;
   },
 
   disconnectAccount: async (platform: string) => {
-    const response = await api.delete(`/social/disconnect/${platform}`);
-    return response.data;
+    return fetchData<{ message: string }>(`/social/disconnect/${platform}`, {
+      method: 'DELETE',
+    });
   },
 
   refreshAccounts: async () => {
-    const response = await api.post('/social/refresh');
-    return response.data;
+    return fetchData<{ message: string }>('/social/refresh', {
+      method: 'POST',
+    });
   },
 };
 
 // Content API
 export const contentAPI = {
   generateIdeas: async (): Promise<{ ideas: ContentIdea[] }> => {
-    const response = await api.post('/content/generate');
-    return response.data;
+    return fetchData<{ ideas: ContentIdea[] }>('/content/generate', {
+      method: 'POST',
+    });
   },
 
   getIdeas: async (): Promise<{ ideas: ContentIdea[] }> => {
-    const response = await api.get('/content/ideas');
-    return response.data;
+    return fetchData<{ ideas: ContentIdea[] }>('/content/ideas');
   },
 
   publishNow: async (contentId: string, platforms: string[]) => {
-    const response = await api.post('/content/publish', {
-      contentId,
-      platforms,
+    return fetchData<{ message: string }>('/content/publish', {
+      method: 'POST',
+      body: { contentId, platforms },
     });
-    return response.data;
   },
 
   schedulePost: async (contentId: string, scheduledDate: Date, platforms: string[]) => {
-    const response = await api.post('/content/schedule', {
-      contentId,
-      scheduledDate,
-      platforms,
+    return fetchData<{ message: string }>('/content/schedule', {
+      method: 'POST',
+      body: { contentId, scheduledDate, platforms },
     });
-    return response.data;
   },
 
   getScheduledPosts: async (): Promise<{ posts: ScheduledPost[] }> => {
-    const response = await api.get('/content/scheduled');
-    return response.data;
+    return fetchData<{ posts: ScheduledPost[] }>('/content/scheduled');
   },
 };
 
-export default api;
+// No default export needed as all APIs are named exports

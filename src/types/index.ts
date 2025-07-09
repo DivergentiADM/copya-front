@@ -5,10 +5,12 @@ export interface User {
   businessInfo: {
     name: string;
     industry: string;
+    website:string;
     description: string;
     bio: string;
     targetAudience: string;
   };
+  profilePicture:string,
   preferences: {
     publishingDays: string[];
     publishingTime: string;
@@ -16,6 +18,7 @@ export interface User {
   };
   createdAt: Date;
   updatedAt: Date;
+  needsProfileCompletion?: boolean;
 }
 
 export interface SocialAccount {
@@ -64,7 +67,10 @@ export interface LoginCredentials {
 }
 
 export interface ProfileData {
+  id?: string; // Add id as an optional field
   name: string;
+  email?: string;
+  profilePicture?: string;
   businessInfo: User['businessInfo'];
   preferences: User['preferences'];
 }

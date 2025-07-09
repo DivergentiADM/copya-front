@@ -1,6 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { User, LoginCredentials, ProfileData } from '../types';
+import { authAPI } from '../services/api';
+import { 
+  getAuth, 
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword, 
+  signOut,
+  GoogleAuthProvider,
+  signInWithPopup
+} from "firebase/auth";
 
 interface UserState {
   user: User | null;
@@ -8,10 +17,26 @@ interface UserState {
   error: string | null;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (userData: Partial<User>) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   logout: () => void;
   updateProfile: (data: ProfileData) => Promise<void>;
   clearError: () => void;
 }
+
+const handleAuthSuccess = async (idToken: string, set: any, userData?: Partial<User>) => {
+  const response = await authAPI.firebaseLogin(idToken, userData);
+  const { user, token, needsProfileCompletion } = response.data;
+  
+  localStorage.setItem('token', token); // This is the session JWT from our backend
+  authAPI.setAuthToken(token); // Explicitly set the token in authAPI
+  set({ user: { ...user, needsProfileCompletion }, loading: false, error: null });
+};
+
+const handleAuthError = (error: any, set: any) => {
+  console.error("Authentication error:", error);
+  const errorMessage = error.response?.data?.message || error.message || 'An unknown error occurred';
+  set({ error: errorMessage, loading: false });
+};
 
 export const useUserStore = create<UserState>()(
   persist(
@@ -23,86 +48,71 @@ export const useUserStore = create<UserState>()(
       login: async (credentials) => {
         set({ loading: true, error: null });
         try {
-          // Mock login - in real app, this would call your auth API
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          
-          const mockUser: User = {
-            id: '1',
-            name: 'John Doe',
-            email: credentials.email,
-            businessInfo: {
-              name: 'Digital Marketing Agency',
-              industry: 'Marketing',
-              description: 'We help businesses grow their online presence',
-              bio: 'Expert digital marketing solutions for modern businesses',
-              targetAudience: 'Small to medium businesses'
-            },
-            preferences: {
-              publishingDays: ['Monday', 'Wednesday', 'Friday'],
-              publishingTime: '09:00',
-              contentTypes: ['educational', 'promotional']
-            },
-            createdAt: new Date(),
-            updatedAt: new Date()
-          };
-          
-          set({ user: mockUser, loading: false });
+          const auth = getAuth();
+          const userCredential = await signInWithEmailAndPassword(auth, credentials.email, credentials.password);
+          const idToken = await userCredential.user.getIdToken();
+          await handleAuthSuccess(idToken, set);
         } catch (error) {
-          set({ error: 'Login failed', loading: false });
+          handleAuthError(error, set);
         }
       },
 
       register: async (userData) => {
         set({ loading: true, error: null });
         try {
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          
-          const newUser: User = {
-            id: Date.now().toString(),
-            name: userData.name || '',
-            email: userData.email || '',
-            businessInfo: userData.businessInfo || {
-              name: '',
-              industry: '',
-              description: '',
-              bio: '',
-              targetAudience: ''
-            },
-            preferences: userData.preferences || {
-              publishingDays: [],
-              publishingTime: '09:00',
-              contentTypes: []
-            },
-            createdAt: new Date(),
-            updatedAt: new Date()
-          };
-          
-          set({ user: newUser, loading: false });
+          const auth = getAuth();
+          const userCredential = await createUserWithEmailAndPassword(auth, userData.email!, userData.password!);
+          const idToken = await userCredential.user.getIdToken();
+          await handleAuthSuccess(idToken, set, userData);
         } catch (error) {
-          set({ error: 'Registration failed', loading: false });
+          handleAuthError(error, set);
         }
       },
 
-      logout: () => {
-        set({ user: null, error: null });
+      signInWithGoogle: async () => {
+        set({ loading: true, error: null });
+        try {
+          const auth = getAuth();
+          const provider = new GoogleAuthProvider();
+          const userCredential = await signInWithPopup(auth, provider);
+          const idToken = await userCredential.user.getIdToken();
+          
+          const userDataFromGoogle: Partial<User> = {
+            name: userCredential.user.displayName || undefined,
+            email: userCredential.user.email || undefined,
+            profilePicture: userCredential.user.photoURL || undefined,
+            // You might want to add default businessInfo/preferences here if they are required for initial setup
+          };
+
+          await handleAuthSuccess(idToken, set, userDataFromGoogle);
+        } catch (error) {
+          handleAuthError(error, set);
+        }
+      },
+
+      logout: async () => {
+        set({ loading: true });
+        try {
+          const auth = getAuth();
+          await signOut(auth);
+        } catch (error) {
+          console.error("Error signing out from Firebase:", error);
+        } finally {
+          localStorage.removeItem('token');
+          set({ user: null, error: null, loading: false });
+        }
       },
 
       updateProfile: async (data) => {
         set({ loading: true, error: null });
         try {
-          await new Promise(resolve => setTimeout(resolve, 500));
-          
-          const currentUser = get().user;
-          if (currentUser) {
-            const updatedUser: User = {
-              ...currentUser,
-              ...data,
-              updatedAt: new Date()
-            };
-            set({ user: updatedUser, loading: false });
+          if (!get().user?.id) {
+            throw new Error("User ID not available for profile update.");
           }
+          const response = await authAPI.updateProfile(get().user.id, data);
+          set({ user: response.data.user, loading: false });
         } catch (error) {
-          set({ error: 'Profile update failed', loading: false });
+          handleAuthError(error, set);
         }
       },
 

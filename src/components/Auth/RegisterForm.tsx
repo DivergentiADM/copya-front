@@ -1,43 +1,15 @@
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { Eye, EyeOff, Mail, Lock, User, Building } from 'lucide-react';
+import React from 'react';
 import { useUserStore } from '../../stores/userStore';
 
 interface RegisterFormProps {
   onSwitchToLogin: () => void;
 }
 
-interface RegisterData {
-  name: string;
-  email: string;
-  password: string;
-  businessName: string;
-  industry: string;
-}
-
 export const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) => {
-  const [showPassword, setShowPassword] = useState(false);
-  const { register: registerUser, loading, error } = useUserStore();
-  
-  const { register, handleSubmit, formState: { errors } } = useForm<RegisterData>();
+  const { signInWithGoogle, loading, error } = useUserStore();
 
-  const onSubmit = async (data: RegisterData) => {
-    await registerUser({
-      name: data.name,
-      email: data.email,
-      businessInfo: {
-        name: data.businessName,
-        industry: data.industry,
-        description: '',
-        bio: '',
-        targetAudience: ''
-      },
-      preferences: {
-        publishingDays: [],
-        publishingTime: '09:00',
-        contentTypes: []
-      }
-    });
+  const handleGoogleSignIn = async () => {
+    await signInWithGoogle();
   };
 
   return (
@@ -52,125 +24,26 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) =
           <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
             Comenzar
           </h2>
-          <p className="text-gray-600 mt-2">Crea tu cuenta de ContentIA</p>
+          <p className="text-gray-600 mt-2">Regístrate con Google para crear tu cuenta de ContentIA</p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-700 text-sm">
-              {error}
-            </div>
-          )}
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nombre Completo
-            </label>
-            <div className="relative">
-              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
-                type="text"
-                {...register('name', { required: 'Name is required' })}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
-                placeholder="Ingresa tu nombre completo"
-              />
-            </div>
-            {errors.name && (
-              <p className="text-red-500 text-sm mt-1">El nombre es requerido</p>
-            )}
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-700 text-sm mb-6">
+            {error}
           </div>
+        )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Dirección de Email
-            </label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
-                type="email"
-                {...register('email', { required: 'Email is required' })}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
-                placeholder="Ingresa tu email"
-              />
-            </div>
-            {errors.email && (
-              <p className="text-red-500 text-sm mt-1">El email es requerido</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nombre del Negocio
-            </label>
-            <div className="relative">
-              <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
-                type="text"
-                {...register('businessName', { required: 'Business name is required' })}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
-                placeholder="Ingresa el nombre de tu negocio"
-              />
-            </div>
-            {errors.businessName && (
-              <p className="text-red-500 text-sm mt-1">El nombre del negocio es requerido</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Industria
-            </label>
-            <select
-              {...register('industry', { required: 'Industry is required' })}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
-            >
-              <option value="">Selecciona tu industria</option>
-              <option value="Marketing">Marketing</option>
-              <option value="Technology">Tecnología</option>
-              <option value="Healthcare">Salud</option>
-              <option value="Education">Educación</option>
-              <option value="Finance">Finanzas</option>
-              <option value="Retail">Retail</option>
-              <option value="Other">Otro</option>
-            </select>
-            {errors.industry && (
-              <p className="text-red-500 text-sm mt-1">La industria es requerida</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Contraseña
-            </label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                {...register('password', { required: 'Password is required', minLength: { value: 6, message: 'Password must be at least 6 characters' } })}
-                className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
-                placeholder="Crea una contraseña"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              >
-                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-              </button>
-            </div>
-            {errors.password && (
-              <p className="text-red-500 text-sm mt-1">La contraseña debe tener al menos 6 caracteres</p>
-            )}
-          </div>
-
+        <div>
           <button
-            type="submit"
+            type="button"
+            onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white py-3 rounded-lg font-medium hover:from-purple-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+            className="w-full flex items-center justify-center py-3 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
-            {loading ? 'Creando Cuenta...' : 'Crear Cuenta'}
+            <svg className="w-5 h-5 mr-2" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 381.5 512 244 512 109.8 512 0 402.2 0 256S109.8 0 244 0c73.2 0 136.3 29.3 182.4 75.9L364.4 152c-26.2-25.1-60.4-41.6-100.3-41.6-83.2 0-151.2 67.8-151.2 151.2s68 151.2 151.2 151.2c97.2 0 130.3-72.2 134.2-108.2H244v-74.6h236.6c2.5 12.8 3.9 26.3 3.9 40.4z"></path></svg>
+            Regístrate con Google
           </button>
-        </form>
+        </div>
 
         <div className="mt-8 text-center">
           <p className="text-gray-600">
