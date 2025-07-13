@@ -1,23 +1,16 @@
+// src/components/Landing/Navbar.tsx
 import React, { useState, useEffect } from 'react';
 import { Menu, X, Sparkles, ChevronDown } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 
-interface LandingNavbarProps {
-  onGetStarted: () => void;
-  onLogin: () => void;
-}
-
-export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onGetStarted, onLogin }) => {
+export const LandingNavbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const navigate = useNavigate();
 
-  // Efecto para cambiar el estilo al hacer scroll
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      setScrolled(window.scrollY > 20);
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -35,13 +28,13 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onGetStarted, onLo
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       scrolled 
         ? 'bg-white shadow-md py-0' 
-        : 'bg-transparent py-2'
+        : 'bg-transparent py-2 backdrop-blur-sm'
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo con animación */}
+          {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
-            <div className="relative">
+            <Link to="/" className="relative">
               <img
                 src='/logo.png'
                 alt="Logo"
@@ -52,8 +45,7 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onGetStarted, onLo
               <div className="absolute -bottom-1 -right-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold px-2 py-0.5 rounded-full transform rotate-6">
                 PRO
               </div>
-            </div>
-          
+            </Link>
           </div>
 
           {/* Desktop Navigation */}
@@ -62,16 +54,26 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onGetStarted, onLo
               <a
                 key={link.name}
                 href={link.href}
-                className="text-gray-700 hover:text-purple-600 font-medium transition-colors group relative"
+                className={`font-medium transition-colors group relative ${
+                  scrolled 
+                    ? 'text-gray-700 hover:text-purple-600' 
+                    : 'text-white drop-shadow-md hover:text-purple-200'
+                }`}
               >
                 {link.name}
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-purple-600 transition-all group-hover:w-full"></span>
+                <span className={`absolute bottom-0 left-0 w-0 h-0.5 transition-all group-hover:w-full ${
+                  scrolled ? 'bg-purple-600' : 'bg-white'
+                }`}></span>
               </a>
             ))}
             
             {/* Menú desplegable de recursos */}
             <div className="relative group">
-              <button className="flex items-center text-gray-700 hover:text-purple-600 font-medium transition-colors">
+              <button className={`flex items-center font-medium transition-colors ${
+                scrolled 
+                  ? 'text-gray-700 hover:text-purple-600' 
+                  : 'text-white drop-shadow-md hover:text-purple-200'
+              }`}>
                 Recursos <ChevronDown className="ml-1 h-4 w-4" />
               </button>
               <div className="absolute hidden group-hover:block top-full left-0 mt-2 w-48 bg-white shadow-lg rounded-lg py-2 z-10">
@@ -86,14 +88,18 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onGetStarted, onLo
           {/* Desktop CTA Buttons */}
           <div className="hidden md:flex items-center space-x-4">
             <button
-              onClick={onLogin}
-              className="text-gray-700 hover:text-purple-600 font-medium transition-colors flex items-center"
+              onClick={() => navigate('/login')}
+              className={`font-medium transition-colors flex items-center ${
+                scrolled 
+                  ? 'text-gray-700 hover:text-purple-600' 
+                  : 'text-white drop-shadow-md hover:text-purple-200'
+              }`}
             >
               <Sparkles className="h-4 w-4 mr-1 text-yellow-500" />
               Iniciar Sesión
             </button>
             <button
-              onClick={onGetStarted}
+              onClick={() => navigate('/register')}
               className="relative bg-gradient-to-r from-purple-500 to-blue-500 text-white px-6 py-2 rounded-lg font-medium hover:from-purple-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 group overflow-hidden"
             >
               <span className="relative z-10">Comenzar</span>
@@ -106,13 +112,17 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onGetStarted, onLo
           <div className="md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className={`p-2 rounded-lg transition-colors ${
+                scrolled 
+                  ? 'hover:bg-gray-100 text-gray-600' 
+                  : 'hover:bg-white/10 text-white'
+              }`}
               aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
             >
               {isMenuOpen ? (
-                <X className="h-6 w-6 text-gray-600" />
+                <X className="h-6 w-6" />
               ) : (
-                <Menu className="h-6 w-6 text-gray-600" />
+                <Menu className="h-6 w-6" />
               )}
             </button>
           </div>
@@ -121,13 +131,15 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onGetStarted, onLo
         {/* Mobile Navigation */}
         <div className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
           isMenuOpen ? 'max-h-96 py-4 border-t border-gray-200' : 'max-h-0'
-        }`}>
+        } ${scrolled ? 'bg-white' : 'bg-gray-900/90 backdrop-blur-sm'}`}>
           <div className="flex flex-col space-y-4 pt-4">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
-                className="text-gray-700 hover:text-purple-600 font-medium transition-colors px-2 py-1"
+                className={`${
+                  scrolled ? 'text-gray-700' : 'text-white'
+                } hover:text-purple-600 font-medium transition-colors px-2 py-1`}
                 onClick={() => setIsMenuOpen(false)}
               >
                 {link.name}
@@ -136,29 +148,51 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ onGetStarted, onLo
             
             {/* Recursos en versión móvil */}
             <div className="pt-2">
-              <h4 className="text-sm font-semibold text-gray-500 uppercase tracking-wider px-2 mb-2">Recursos</h4>
+              <h4 className={`text-sm font-semibold uppercase tracking-wider px-2 mb-2 ${
+                scrolled ? 'text-gray-500' : 'text-white/70'
+              }`}>
+                Recursos
+              </h4>
               <div className="flex flex-col space-y-2">
-                <a href="#" className="text-gray-700 hover:text-purple-600 px-2 py-1">Documentación</a>
-                <a href="#" className="text-gray-700 hover:text-purple-600 px-2 py-1">Tutoriales</a>
-                <a href="#" className="text-gray-700 hover:text-purple-600 px-2 py-1">Blog</a>
-                <a href="#" className="text-gray-700 hover:text-purple-600 px-2 py-1">Soporte</a>
+                <a href="#" className={`${
+                  scrolled ? 'text-gray-700' : 'text-white'
+                } hover:text-purple-600 px-2 py-1`}>
+                  Documentación
+                </a>
+                <a href="#" className={`${
+                  scrolled ? 'text-gray-700' : 'text-white'
+                } hover:text-purple-600 px-2 py-1`}>
+                  Tutoriales
+                </a>
+                <a href="#" className={`${
+                  scrolled ? 'text-gray-700' : 'text-white'
+                } hover:text-purple-600 px-2 py-1`}>
+                  Blog
+                </a>
+                <a href="#" className={`${
+                  scrolled ? 'text-gray-700' : 'text-white'
+                } hover:text-purple-600 px-2 py-1`}>
+                  Soporte
+                </a>
               </div>
             </div>
             
             <div className="flex flex-col space-y-3 pt-4 border-t border-gray-200">
               <button
                 onClick={() => {
-                  onLogin();
+                  navigate('/login');
                   setIsMenuOpen(false);
                 }}
-                className="text-gray-700 hover:text-purple-600 font-medium transition-colors text-left px-2 py-1 flex items-center"
+                className={`${
+                  scrolled ? 'text-gray-700' : 'text-white'
+                } hover:text-purple-600 font-medium transition-colors text-left px-2 py-1 flex items-center`}
               >
                 <Sparkles className="h-4 w-4 mr-2 text-yellow-500" />
                 Iniciar Sesión
               </button>
               <button
                 onClick={() => {
-                  onGetStarted();
+                  navigate('/register');
                   setIsMenuOpen(false);
                 }}
                 className="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-6 py-3 rounded-lg font-medium hover:from-purple-600 hover:to-blue-600 transition-all duration-200 shadow-md"

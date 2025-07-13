@@ -1,46 +1,229 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useUserStore } from '../../stores/userStore';
+import { Mail, Lock, User, Eye, EyeOff } from 'lucide-react';
+import { useForm } from 'react-hook-form';
 
-interface RegisterFormProps {
-  onSwitchToLogin: () => void;
+interface RegisterData {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
 }
 
-export const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) => {
-  const { signInWithGoogle, loading, error } = useUserStore();
+export const RegisterForm: React.FC = () => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<RegisterData>();
+  const { register: registerUser, signInWithGoogle } = useUserStore();
 
   const handleGoogleSignIn = async () => {
-    await signInWithGoogle();
+    try {
+      setIsLoading(true);
+      setError(null);
+      await signInWithGoogle();
+      navigate('/onboarding'); // Redirigir al onboarding después de registro exitoso
+    } catch (err: any) {
+      console.error("Google sign-in error:", err);
+      setError(err.message || 'Error al registrarse con Google. Por favor intenta de nuevo.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const onSubmit = async (data: RegisterData) => {
+    if (data.password !== data.confirmPassword) {
+      setError('Las contraseñas no coinciden');
+      return;
+    }
+    
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      await registerUser({
+        name: data.name,
+        email: data.email,
+        password: data.password
+      });
+      
+      navigate('/onboarding'); // Redirigir al onboarding después de registro exitoso
+    } catch (err: any) {
+      console.error("Registration error:", err);
+      setError(err.message || 'Error al crear la cuenta. Por favor intenta de nuevo.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <div className="w-full max-w-md mx-auto">
+    <div className="w-full max-w-md mx-auto animate-fade-in">
       <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-white/20">
         <div className="text-center mb-8">
           <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-             <img 
+            <img 
               src='./logoblack.jpeg'
-              className='h-14 w-14 rounded-xl'/>
+              alt="ContentIA Logo"
+              className='h-14 w-14 rounded-xl object-cover'
+            />
           </div>
           <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-            Comenzar
+            Crear Cuenta
           </h2>
-          <p className="text-gray-600 mt-2">Regístrate con Google para crear tu cuenta de ContentIA</p>
+          <p className="text-gray-600 mt-2">Regístrate para comenzar a usar ContentIA</p>
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-700 text-sm mb-6">
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-700 text-sm mb-6 animate-shake">
             {error}
           </div>
         )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Nombre Completo
+            </label>
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <input
+                type="text"
+                {...register('name', { required: 'El nombre es requerido' })}
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                placeholder="Ingresa tu nombre completo"
+                disabled={isLoading}
+              />
+            </div>
+            {errors.name && (
+              <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Dirección de Email
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <input
+                type="email"
+                {...register('email', { 
+                  required: 'El email es requerido',
+                  pattern: {
+                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                    message: "Dirección de email inválida"
+                  }
+                })}
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                placeholder="Ingresa tu email"
+                disabled={isLoading}
+              />
+            </div>
+            {errors.email && (
+              <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Contraseña
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                {...register('password', { 
+                  required: 'La contraseña es requerida',
+                  minLength: {
+                    value: 6,
+                    message: "La contraseña debe tener al menos 6 caracteres"
+                  }
+                })}
+                className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                placeholder="Crea una contraseña segura"
+                disabled={isLoading}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                disabled={isLoading}
+              >
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            </div>
+            {errors.password && (
+              <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Confirmar Contraseña
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <input
+                type={showConfirmPassword ? 'text' : 'password'}
+                {...register('confirmPassword', { 
+                  required: 'Por favor confirma tu contraseña'
+                })}
+                className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                placeholder="Confirma tu contraseña"
+                disabled={isLoading}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                disabled={isLoading}
+              >
+                {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            </div>
+            {errors.confirmPassword && (
+              <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white py-3 rounded-lg font-medium hover:from-purple-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex justify-center items-center"
+          >
+            {isLoading ? (
+              <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            ) : null}
+            {isLoading ? 'Creando cuenta...' : 'Crear cuenta'}
+          </button>
+        </form>
+
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-gray-300"></div>
+          </div>
+          <div className="relative flex justify-center text-sm">
+            <span className="px-2 bg-white text-gray-500">O regístrate con</span>
+          </div>
+        </div>
 
         <div>
           <button
             type="button"
             onClick={handleGoogleSignIn}
-            disabled={loading}
+            disabled={isLoading}
             className="w-full flex items-center justify-center py-3 px-4 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
-            <svg className="w-5 h-5 mr-2" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 381.5 512 244 512 109.8 512 0 402.2 0 256S109.8 0 244 0c73.2 0 136.3 29.3 182.4 75.9L364.4 152c-26.2-25.1-60.4-41.6-100.3-41.6-83.2 0-151.2 67.8-151.2 151.2s68 151.2 151.2 151.2c97.2 0 130.3-72.2 134.2-108.2H244v-74.6h236.6c2.5 12.8 3.9 26.3 3.9 40.4z"></path></svg>
+            <svg className="w-5 h-5 mr-2" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
+              <path fill="currentColor" d="M488 261.8C488 403.3 381.5 512 244 512 109.8 512 0 402.2 0 256S109.8 0 244 0c73.2 0 136.3 29.3 182.4 75.9L364.4 152c-26.2-25.1-60.4-41.6-100.3-41.6-83.2 0-151.2 67.8-151.2 151.2s68 151.2 151.2 151.2c97.2 0 130.3-72.2 134.2-108.2H244v-74.6h236.6c2.5 12.8 3.9 26.3 3.9 40.4z"></path>
+            </svg>
             Regístrate con Google
           </button>
         </div>
@@ -49,8 +232,9 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) =
           <p className="text-gray-600">
             ¿Ya tienes una cuenta?{' '}
             <button
-              onClick={onSwitchToLogin}
+              onClick={() => navigate('/login')}
               className="text-purple-600 hover:text-purple-700 font-medium"
+              disabled={isLoading}
             >
               Iniciar sesión
             </button>

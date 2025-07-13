@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useUserStore } from '../stores/userStore';
 import { useNavigate } from 'react-router-dom';
+import ClearUserDataButton from '../components/ClearUser';
 
 
 interface OnboardingData {
@@ -103,6 +104,7 @@ export const OnboardingForm: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-100 via-blue-50 to-indigo-100 flex items-center justify-center p-4">
+      <ClearUserDataButton/>
       <div className="w-full max-w-2xl bg-white/90 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-white/20">
         <h2 className="text-3xl font-bold text-center mb-6 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
           Completa tu Perfil
@@ -159,7 +161,7 @@ export const OnboardingForm: React.FC = () => {
             />
             {errors.businessName && <p className="text-red-500 text-sm mt-1">{errors.businessName.message}</p>}
           </div>
-
+        
           <div>
             <label htmlFor="industry" className="block text-sm font-medium text-gray-700 mb-2">Industria</label>
             <input

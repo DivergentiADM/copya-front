@@ -1,97 +1,68 @@
+// src/components/Layout/Sidebar.tsx
 import React from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { 
   Home, 
   Share2, 
-  Lightbulb, 
-  Calendar, 
-  BarChart3, 
-  User, 
-  X 
-} from 'lucide-react';
+  FileText, 
+  User,
+  Settings,
+  Calendar,
+  BarChart2
+} from 'react-feather';
 
 interface SidebarProps {
-  activeTab: string;
-  onTabChange: (tab: string) => void;
   isOpen: boolean;
   onClose: () => void;
 }
 
-const navigation = [
-  { id: 'dashboard', name: 'Panel Principal', icon: Home },
-  { id: 'social', name: 'Cuentas Sociales', icon: Share2 },
-  { id: 'content', name: 'Ideas de Contenido', icon: Lightbulb },
-  { id: 'scheduler', name: 'Programador', icon: Calendar },
-  { id: 'analytics', name: 'Analíticas', icon: BarChart3 },
-  { id: 'profile', name: 'Perfil', icon: User },
-];
+export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
+  const location = useLocation();
+  
+  // Determinar el tab activo basado en la ruta
+  const activeTab = location.pathname.split('/')[1] || 'dashboard';
 
-export const Sidebar: React.FC<SidebarProps> = ({ 
-  activeTab, 
-  onTabChange, 
-  isOpen, 
-  onClose 
-}) => {
+  const menuItems = [
+    { path: '/dashboard', icon: <Home size={20} />, label: 'Dashboard' },
+    { path: '/social-accounts', icon: <Share2 size={20} />, label: 'Redes Sociales' },
+    { path: '/content-generator', icon: <FileText size={20} />, label: 'Generador de Contenido' },
+    { path: '/calendar', icon: <Calendar size={20} />, label: 'Calendario' },
+    { path: '/analytics', icon: <BarChart2 size={20} />, label: 'Analíticas' },
+    { path: '/profile', icon: <User size={20} />, label: 'Perfil' },
+    { path: '/settings', icon: <Settings size={20} />, label: 'Configuración' },
+  ];
+
   return (
-    <>
-      {/* Mobile overlay */}
-      {isOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden"
-          onClick={onClose}
-        />
-      )}
-      
-      {/* Sidebar */}
-      <div className={`
-        fixed md:relative inset-y-0 left-0 z-50 w-64 bg-white/90 backdrop-blur-md border-r border-gray-200
-        transform transition-transform duration-300 ease-in-out
-        ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
-      `}>
-        <div className="flex flex-col h-full">
-          {/* Mobile close button */}
-          <div className="flex items-center justify-between p-4 md:hidden">
-            <span className="text-lg font-semibold">Menú</span>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-          
-          <nav className="flex-1 px-4 py-6 space-y-2">
-            {navigation.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  onTabChange(item.id);
-                  onClose();
-                }}
-                className={`
-                  w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-all duration-200
-                  ${activeTab === item.id 
-                    ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg' 
-                    : 'text-gray-700 hover:bg-gray-100 hover:text-purple-600'
-                  }
-                `}
-              >
-                <item.icon className="h-5 w-5" />
-                <span className="font-medium">{item.name}</span>
-              </button>
-            ))}
-          </nav>
-          
-          <div className="p-4 border-t border-gray-200">
-            <div className="bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg p-4 text-white">
-              <p className="text-sm font-medium">Actualizar a Pro</p>
-              <p className="text-xs opacity-90 mt-1">Obtén generación ilimitada de contenido IA</p>
-              <button className="mt-3 bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-md text-xs font-medium transition-colors">
-                Saber Más
-              </button>
-            </div>
-          </div>
-        </div>
+    <aside 
+      className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out ${
+        isOpen ? 'translate-x-0' : '-translate-x-full'
+      } md:translate-x-0 md:static`}
+    >
+      <div className="p-4 border-b">
+        <div className="text-xl font-bold text-purple-700">ContentBold</div>
       </div>
-    </>
+      
+      <nav className="mt-5">
+        <ul className="space-y-2 px-4">
+          {menuItems.map((item) => (
+            <li key={item.path}>
+              <NavLink
+                to={item.path}
+                className={({isActive}) => 
+                  `flex items-center p-3 rounded-lg transition-colors ${
+                    isActive || activeTab === item.path.split('/')[1]
+                      ? 'bg-purple-100 text-purple-700 font-medium'
+                      : 'text-gray-700 hover:bg-gray-100'
+                  }`
+                }
+              >
+                <span className="mr-3">{item.icon}</span>
+                {item.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
   );
 };

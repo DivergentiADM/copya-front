@@ -37,7 +37,11 @@ const footerLinks = {
   ]
 };
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  onGetStarted?: () => void; // Prop opcional para el botón
+}
+
+export const Footer: React.FC<FooterProps> = ({ onGetStarted }) => {
   return (
     <footer className="bg-gray-900 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -53,6 +57,18 @@ export const Footer: React.FC = () => {
             <p className="text-gray-400 mb-6 leading-relaxed">
               La plataforma definitiva de automatización de redes sociales impulsada por IA. Crea, programa y optimiza tu contenido en todas las plataformas.
             </p>
+            
+            {/* Botón "Comenzar Gratis" si existe la prop */}
+            {onGetStarted && (
+              <button
+                onClick={onGetStarted}
+                className="group bg-gradient-to-r from-purple-500 to-blue-500 text-white px-6 py-3 rounded-lg font-medium mb-6 hover:from-purple-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-[1.02] flex items-center"
+              >
+                <span className="mr-2">Comenzar Gratis</span>
+                <span className="transform group-hover:translate-x-1 transition-transform">→</span>
+              </button>
+            )}
+            
             <div className="flex space-x-4">
               <a href="#" className="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-purple-600 transition-colors">
                 <Facebook className="h-5 w-5" />

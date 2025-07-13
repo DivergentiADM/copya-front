@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { LandingNavbar } from '../components/Landing/Navbar';
 import { Hero } from '../components/Landing/Hero';
 import { Features } from '../components/Landing/Features';
@@ -6,25 +7,30 @@ import { Pricing } from '../components/Landing/Pricing';
 import { Testimonials } from '../components/Landing/Testimonials';
 import { Footer } from '../components/Landing/Footer';
 
-interface LandingPageProps {
-  onGetStarted: () => void;
-  onLogin: () => void;
-}
+export const LandingPage: React.FC = () => {
+  const navigate = useNavigate();
 
-export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onLogin }) => {
+  const handleGetStarted = () => {
+    navigate('/register');
+  };
+
+  const handleLogin = () => {
+    navigate('/login');
+  };
+
   return (
     <div className="min-h-screen">
-      <LandingNavbar onGetStarted={onGetStarted} onLogin={onLogin} />
+      <LandingNavbar onLogin={handleLogin} />
       
       <main>
-        <Hero onGetStarted={onGetStarted} />
+        <Hero onGetStarted={handleGetStarted} />
         
-        <section id="features" >
+        <section id="features">
           <Features />
         </section>
         
         <section id="pricing">
-          <Pricing onGetStarted={onGetStarted} />
+          <Pricing onGetStarted={handleGetStarted} />
         </section>
         
         <section id="testimonials">
@@ -32,7 +38,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onLogin 
         </section>
       </main>
       
-      <Footer />
+      <Footer onGetStarted={handleGetStarted} />
     </div>
   );
 };
