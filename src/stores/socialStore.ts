@@ -1,80 +1,56 @@
 import { create } from 'zustand';
-import { SocialAccount } from '../types';
+import { getSocialAccounts, connectSocialAccount, disconnectSocialAccount } from '../services/socialApi';
 
-interface SocialState {
-  accounts: SocialAccount[];
-  loading: boolean;
-  error: string | null;
-  connectAccount: (platform: string, credentials: any) => Promise<void>;
-  disconnectAccount: (platform: string) => Promise<void>;
-  refreshAccounts: () => Promise<void>;
-  clearError: () => void;
+interface SocialAccount {
+  id: string;
+  userId: string;
+  platform: 'instagram' | 'facebook' | 'linkedin';
+  username: string;
+  isConnected: boolean;
+  connectedAt: Date;
+  lastSync: Date;
+  followerCount?: number;
+  profileImage?: string;
 }
 
-export const useSocialStore = create<SocialState>((set, get) => ({
+interface SocialStore {
+  accounts: SocialAccount[];
+  loading: boolean;
+  refreshAccounts: () => Promise<void>;
+  connectAccount: (platform: string, credentials?: any) => Promise<void>;
+  disconnectAccount: (platform: string) => Promise<void>;
+}
+
+export const useSocialStore = create<SocialStore>((set, get) => ({
   accounts: [],
   loading: false,
-  error: null,
 
-  connectAccount: async (platform, credentials) => {
-    set({ loading: true, error: null });
+  refreshAccounts: async () => {
+    set({ loading: true });
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      const newAccount: SocialAccount = {
-        id: Date.now().toString(),
-        userId: '1',
-        platform: platform as SocialAccount['platform'],
-        username: credentials.username || `user_${platform}`,
-        isConnected: true,
-        connectedAt: new Date(),
-        lastSync: new Date(),
-        followerCount: Math.floor(Math.random() * 10000) + 1000,
-        profileImage: `https://ui-avatars.com/api/?name=${platform}&background=random`
-      };
-      
-      const currentAccounts = get().accounts;
-      set({ 
-        accounts: [...currentAccounts.filter(acc => acc.platform !== platform), newAccount],
-        loading: false 
-      });
+      const data = await getSocialAccounts();
+      set({ accounts: data.accounts || [], loading: false });
     } catch (error) {
-      set({ error: `Failed to connect ${platform} account`, loading: false });
+      console.error('Error al cargar cuentas:', error);
+      set({ loading: false });
+    }
+  },
+
+  connectAccount: async (platform, credentials = {}) => {
+    try {
+      await connectSocialAccount(platform, credentials);
+      await get().refreshAccounts();
+    } catch (error) {
+      console.error(`Error conectando ${platform}:`, error);
     }
   },
 
   disconnectAccount: async (platform) => {
-    set({ loading: true, error: null });
     try {
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      const currentAccounts = get().accounts;
-      set({ 
-        accounts: currentAccounts.filter(acc => acc.platform !== platform),
-        loading: false 
-      });
+      await disconnectSocialAccount(platform);
+      await get().refreshAccounts();
     } catch (error) {
-      set({ error: `Failed to disconnect ${platform} account`, loading: false });
+      console.error(`Error desconectando ${platform}:`, error);
     }
-  },
-
-  refreshAccounts: async () => {
-    set({ loading: true, error: null });
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const currentAccounts = get().accounts;
-      const updatedAccounts = currentAccounts.map(account => ({
-        ...account,
-        lastSync: new Date(),
-        followerCount: account.followerCount ? account.followerCount + Math.floor(Math.random() * 100) : undefined
-      }));
-      
-      set({ accounts: updatedAccounts, loading: false });
-    } catch (error) {
-      set({ error: 'Failed to refresh accounts', loading: false });
-    }
-  },
-
-  clearError: () => set({ error: null })
+  }
 }));

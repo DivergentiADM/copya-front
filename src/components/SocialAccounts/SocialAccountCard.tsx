@@ -1,37 +1,55 @@
+// src/components/SocialAccounts/SocialAccountCard.tsx
 import React from 'react';
 import { Instagram, Facebook, Linkedin, Users, CheckCircle, AlertCircle } from 'lucide-react';
-import { SocialAccount } from '../../types';
 import { formatDistanceToNow } from 'date-fns';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { SocialAccount } from '../../types';
+import { initiateSocialConnection } from '../../services/socialApi';
 
 interface SocialAccountCardProps {
   account: SocialAccount;
-  onConnect: (platform: string) => void;
   onDisconnect: (platform: string) => void;
 }
 
 const getPlatformIcon = (platform: string) => {
   switch (platform) {
     case 'instagram': return <Instagram className="h-6 w-6" />;
-    case 'facebook': return <Facebook className="h-6 w-6" />;
-    case 'linkedin': return <Linkedin className="h-6 w-6" />;
-    default: return null;
+    case 'facebook':  return <Facebook  className="h-6 w-6" />;
+    case 'linkedin':  return <Linkedin  className="h-6 w-6" />;
+    default:          return null;
   }
 };
 
 const getPlatformColor = (platform: string) => {
   switch (platform) {
     case 'instagram': return 'from-purple-500 to-pink-500';
-    case 'facebook': return 'from-blue-600 to-blue-500';
-    case 'linkedin': return 'from-blue-700 to-blue-600';
-    default: return 'from-gray-500 to-gray-400';
+    case 'facebook':  return 'from-blue-600 to-blue-500';
+    case 'linkedin':  return 'from-blue-700 to-blue-600';
+    default:          return 'from-gray-500 to-gray-400';
   }
 };
 
 export const SocialAccountCard: React.FC<SocialAccountCardProps> = ({
   account,
-  onConnect,
   onDisconnect
 }) => {
+  const handleConnect = async (platform: string) => {
+    try {
+      toast.info(`Iniciando conexión con ${platform}...`);
+      const res = await initiateSocialConnection(platform);
+      const authUrl = res.data?.authUrl;
+      if (!authUrl) {
+        throw new Error('No se recibió URL de autorización');
+      }
+      window.open(authUrl, '_blank', 'width=600,height=700');
+      toast.success(`Ventana de ${platform} abierta correctamente`);
+    } catch (error: any) {
+      console.error('Connect error:', error);
+      toast.error(`Error al conectar ${platform}: ${error.message || error}`);
+    }
+  };
+
   if (!account.isConnected) {
     return (
       <div className="bg-white/90 backdrop-blur-md rounded-2xl p-6 border border-white/20 shadow-lg hover:shadow-xl transition-all duration-300">
@@ -46,7 +64,7 @@ export const SocialAccountCard: React.FC<SocialAccountCardProps> = ({
             </div>
           </div>
           <button
-            onClick={() => onConnect(account.platform)}
+            onClick={() => handleConnect(account.platform)}
             className="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-4 py-2 rounded-lg font-medium hover:from-purple-600 hover:to-blue-600 transition-all duration-200"
           >
             Connect
@@ -70,7 +88,7 @@ export const SocialAccountCard: React.FC<SocialAccountCardProps> = ({
             </div>
             <p className="text-sm text-gray-600">@{account.username}</p>
             <p className="text-xs text-gray-500">
-              Connected {formatDistanceToNow(account.connectedAt, { addSuffix: true })}
+              Connected {formatDistanceToNow(new Date(account.connectedAt), { addSuffix: true })}
             </p>
           </div>
         </div>
@@ -98,7 +116,7 @@ export const SocialAccountCard: React.FC<SocialAccountCardProps> = ({
             <span className="text-sm font-medium text-gray-600">Last Sync</span>
           </div>
           <p className="text-sm text-gray-700 mt-1">
-            {formatDistanceToNow(account.lastSync, { addSuffix: true })}
+            {formatDistanceToNow(new Date(account.lastSync), { addSuffix: true })}
           </p>
         </div>
       </div>

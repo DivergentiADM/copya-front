@@ -33,6 +33,14 @@ export interface SocialAccount {
   profileImage?: string;
 }
 
+export interface SocialStore {
+  accounts: SocialAccount[];
+  loading: boolean;
+  refreshAccounts: () => Promise<void>;
+  connectAccount: (platform: string, credentials?: any) => Promise<void>;
+  disconnectAccount: (platform: string) => Promise<void>;
+}
+
 export interface ContentIdea {
   id: string;
   userId: string;
@@ -74,3 +82,5 @@ export interface ProfileData {
   businessInfo: User['businessInfo'];
   preferences: User['preferences'];
 }
+
+
