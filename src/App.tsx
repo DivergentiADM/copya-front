@@ -8,7 +8,7 @@ import { LoginForm } from './components/Auth/LoginForm';
 import { RegisterForm } from './components/Auth/RegisterForm';
 import { Dashboard } from './pages/Dashboard';
 import { SocialAccounts } from './pages/SocialAccounts';
-import { ContentGenerator } from './pages/ContentGenerator';
+import { ContentIdeasDashboard } from './pages/ContentGenerator';
 import { Profile } from './pages/Profile';
 import { OnboardingForm } from './pages/OnboardingForm';
 import ProtectedLayout from './components/Layout/ProtectedLayout';
@@ -38,7 +38,7 @@ const App = () => {
         <Route element={<ProtectedLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/social-accounts" element={<SocialAccounts />} />
-          <Route path="/content-generator" element={<ContentGenerator />} />
+          <Route path="/content-generator" element={<ContentIdeasDashboard />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>

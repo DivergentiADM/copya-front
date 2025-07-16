@@ -104,10 +104,12 @@ export const socialAPI = {
 };
 
 // Content API
+
 export const contentAPI = {
-  generateIdeas: async (): Promise<{ ideas: ContentIdea[] }> => {
+  generateIdeas: async (provider: string): Promise<{ ideas: ContentIdea[] }> => {
     return fetchData<{ ideas: ContentIdea[] }>('/content/generate', {
       method: 'POST',
+      body: { provider }
     });
   },
 
@@ -116,22 +118,21 @@ export const contentAPI = {
   },
 
   publishNow: async (contentId: string, platforms: string[]) => {
-    return fetchData<{ message: string }>('/content/publish', {
+    return fetchData<{ message: string }>('/content/ideas/publish', {
       method: 'POST',
-      body: { contentId, platforms },
+      body: { contentId, platforms }
     });
   },
 
   schedulePost: async (contentId: string, scheduledDate: Date, platforms: string[]) => {
-    return fetchData<{ message: string }>('/content/schedule', {
+    return fetchData<{ message: string }>('/content/ideas/schedule', {
       method: 'POST',
-      body: { contentId, scheduledDate, platforms },
+      body: { contentId, scheduledDate, platforms }
     });
   },
 
   getScheduledPosts: async (): Promise<{ posts: ScheduledPost[] }> => {
-    return fetchData<{ posts: ScheduledPost[] }>('/content/scheduled');
-  },
+    return fetchData<{ posts: ScheduledPost[] }>('/content/ideas/scheduled');
+  }
 };
 
-// No default export needed as all APIs are named exports
