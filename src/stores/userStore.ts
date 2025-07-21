@@ -27,9 +27,9 @@ const handleAuthSuccess = async (idToken: string, set: any, userData?: Partial<U
   const response = await authAPI.firebaseLogin(idToken, userData);
   const { user, token, needsProfileCompletion } = response.data;
   
-  localStorage.setItem('token', token); // This is the session JWT from our backend
-  authAPI.setAuthToken(token); // Explicitly set the token in authAPI
-  set({ user: { ...user, needsProfileCompletion }, loading: false, error: null });
+  localStorage.setItem('token', token);
+  authAPI.setAuthToken(token);
+  set({ user: { ...user, needsProfileCompletion, role: user.role || 'user' }, loading: false, error: null });
 };
 
 const handleAuthError = (error: any, set: any) => {

@@ -2,6 +2,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  role?: 'user' | 'admin';
   businessInfo: {
     name: string;
     industry: string;
@@ -41,21 +42,81 @@ export interface SocialStore {
   disconnectAccount: (platform: string) => Promise<void>;
 }
 
+export interface MediaItem {
+  type: 'image' | 'video';
+  url: string;
+}
+
+export interface PlatformContent {
+  instagram: {
+    hashtags: string[];
+    mentions: string[];
+    optimizedContent?: string;
+  };
+  facebook: {
+    hashtags: string[];
+    mentions: string[];
+    optimizedContent?: string;
+  };
+  linkedin: {
+    hashtags: string[];
+    mentions: string[];
+    optimizedContent?: string;
+  };
+}
+
+export interface GenerationData {
+  aiModel: string;
+  temperature: number;
+  generatedAt: string;
+  prompt?: string;
+}
+
+export interface Metrics {
+  likes: number;
+  comments: number;
+  shares: number;
+  reach: number;
+  engagement: number;
+}
+
 export interface ContentIdea {
-  id: string;
-  userId: string;
+  _id: string;
+  userId: {
+    businessInfo: {
+      brandColors: {
+        accent: string;
+        primary: string;
+        secondary: string;
+      };
+      name: string;
+      industry: string;
+      description: string;
+      bio: string;
+      targetAudience: string;
+      website: string;
+      logo: string | null;
+    };
+    _id: string;
+    name: string;
+    id: string;
+  };
   title: string;
   content: string;
   hashtags: string[];
-  category: 'educational' | 'promotional' | 'entertainment';
+  category: string;
   platforms: string[];
-  generatedAt: Date;
+  status: string;
   isUsed: boolean;
-  engagement?: {
-    likes: number;
-    comments: number;
-    shares: number;
-  };
+  media: MediaItem[];
+  platformContent: PlatformContent;
+  generationData: GenerationData;
+  metrics: Metrics;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+  imageUrl?: string;
+  isSaved?: boolean;
 }
 
 export interface ScheduledPost {
@@ -81,6 +142,14 @@ export interface ProfileData {
   profilePicture?: string;
   businessInfo: User['businessInfo'];
   preferences: User['preferences'];
+}
+
+export interface Agent {
+  id: string;
+  name: string;
+  description: string;
+  personality: string;
+  avatar: string;
 }
 
 

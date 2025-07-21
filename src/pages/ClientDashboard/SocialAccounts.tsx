@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
-import { useSocialStore } from '../stores/socialStore';
-import { SocialAccountCard } from '../components/SocialAccounts/SocialAccountCard';
+import { useSocialStore } from '../../stores/socialStore';
+import { SocialAccountCard } from '../../components/SocialAccounts/SocialAccountCard';
 
 export const SocialAccounts: React.FC = () => {
   const { accounts, loading, disconnectAccount, refreshAccounts } = useSocialStore();

@@ -1,8 +1,8 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { Save, User, Building, Target, Clock } from 'lucide-react';
-import { useUserStore } from '../stores/userStore';
-import { ProfileData } from '../types';
+import { useUserStore } from '../../stores/userStore';
+import { ProfileData } from '../../types';
 
 export const Profile: React.FC = () => {
   const { user, updateProfile, loading } = useUserStore();

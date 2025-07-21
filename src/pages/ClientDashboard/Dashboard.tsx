@@ -1,8 +1,8 @@
 import React from 'react';
 import { TrendingUp, Users, Share2, Calendar } from 'lucide-react';
-import { StatsCard } from '../components/Dashboard/StatsCard';
-import { RecentPosts } from '../components/Dashboard/RecentPosts';
-import { ContentCalendar } from '../components/Dashboard/ContentCalendar';
+import { StatsCard } from '../../components/ClientDashboard/StatsCard';
+import { RecentPosts } from '../../components/ClientDashboard/RecentPosts';
+import { ContentCalendar } from '../../components/ClientDashboard/ContentCalendar';
 
 export const Dashboard: React.FC = () => {
   return (

@@ -4,7 +4,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000
 
 interface RequestOptions extends RequestInit {
   token?: string;
-  body?: any; // Allow any type for body
+  body?: any; 
 }
 
 let authToken: string | null = localStorage.getItem('token');
@@ -33,8 +33,8 @@ async function fetchData<T>(url: string, options: RequestOptions = {}): Promise<
     const errorData = await response.json().catch(() => ({ message: response.statusText }));
     throw new Error(errorData.message || 'Something went wrong');
   }
-
-  return response.json();
+  const data = await response.json();
+  return data.data;
 }
 
 // Auth API
@@ -106,15 +106,50 @@ export const socialAPI = {
 // Content API
 
 export const contentAPI = {
-  generateIdeas: async (provider: string): Promise<{ ideas: ContentIdea[] }> => {
+  generateIdeas: async (topic: string): Promise<{ ideas: ContentIdea[] }> => {
     return fetchData<{ ideas: ContentIdea[] }>('/content/generate', {
       method: 'POST',
-      body: { provider }
+      body: { topic } // <-- Enviamos el tema
     });
   },
 
-  getIdeas: async (): Promise<{ ideas: ContentIdea[] }> => {
-    return fetchData<{ ideas: ContentIdea[] }>('/content/ideas');
+  generateImage: async (ideaId: string): Promise<{ idea: ContentIdea }> => {
+    return fetchData<{ idea: ContentIdea }>(`/content/ideas/${ideaId}/generate-image`, {
+      method: 'POST',
+    });
+  },
+
+  getIdeas: async (params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    startDate?: string;
+    endDate?: string;
+    status?: string;
+    category?: string;
+  }): Promise<{
+    ideas: ContentIdea[];
+    pagination: {
+      currentPage: number;
+      totalPages: number;
+      totalCount: number;
+      hasNextPage: boolean;
+      hasPrevPage: boolean;
+      limit: number;
+    };
+  }> => {
+    const queryParams = new URLSearchParams();
+    
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== '') {
+          queryParams.append(key, value.toString());
+        }
+      });
+    }
+    
+    const url = `/content/ideas${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    return fetchData(url);
   },
 
   publishNow: async (contentId: string, platforms: string[]) => {
@@ -133,6 +168,52 @@ export const contentAPI = {
 
   getScheduledPosts: async (): Promise<{ posts: ScheduledPost[] }> => {
     return fetchData<{ posts: ScheduledPost[] }>('/content/ideas/scheduled');
+  },
+
+  regenerateIdea: async (ideaId: string): Promise<{ idea: ContentIdea }> => {
+    return fetchData<{ idea: ContentIdea }>(`/content/ideas/${ideaId}/regenerate`, {
+      method: 'POST',
+    });
+  },
+  saveSelectedIdeas: async (ideaIds: string[]): Promise<{ message: string }> => {
+    return fetchData<{ message: string }>('/content/ideas/save', {
+      method: 'POST',
+      body: { ideaIds }
+    });
+  },
+  updateIdea: async (ideaId: string, data: Partial<ContentIdea>): Promise<{ idea: ContentIdea }> => {
+    return fetchData<{ idea: ContentIdea }>(`/content/ideas/${ideaId}`, {
+      method: 'PUT',
+      body: data,
+    });
+  },
+  uploadCustomImage: async (ideaId: string, formData: FormData): Promise<{ idea: ContentIdea;  }> => {
+ 
+ 
+    const result = await fetchData<{ idea: ContentIdea }>(`/content/ideas/${ideaId}/upload-image`, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'Authorization': `Bearer ${authToken}`,
+        // No Content-Type header needed for FormData
+      },
+    });
+
+    return { idea: result.idea };
   }
+};
+
+// Agent API
+export const agentAPI = {
+  getAgents: async () => {
+    return fetchData<any[]>('/agents');
+  },
+
+  updateUserPreferences: async (preferences: { selectedAgent: string }) => {
+    return fetchData<any>('/user/preferences', {
+      method: 'PUT',
+      body: preferences,
+    });
+  },
 };
 

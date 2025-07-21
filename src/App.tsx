@@ -1,52 +1,64 @@
-// src/App.tsx
-import './index.css';
-import 'react-datepicker/dist/react-datepicker.css';
-import { Routes, Route, Navigate } from 'react-router-dom';
 import { useUserStore } from './stores/userStore';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { LandingPage } from './pages/LandingPage';
 import { LoginForm } from './components/Auth/LoginForm';
 import { RegisterForm } from './components/Auth/RegisterForm';
-import { Dashboard } from './pages/Dashboard';
-import { SocialAccounts } from './pages/SocialAccounts';
-import { ContentIdeasDashboard } from './pages/ContentGenerator';
-import { Profile } from './pages/Profile';
+import { Dashboard } from './pages/ClientDashboard/Dashboard';
+import { SocialAccounts } from './pages/ClientDashboard/SocialAccounts';
+import { ContentGenerator } from './pages/ClientDashboard/ContentGenerator';
+import { Profile } from './pages/ClientDashboard/Profile';
 import { OnboardingForm } from './pages/OnboardingForm';
-import ProtectedLayout from './components/Layout/ProtectedLayout';
+import { ClientLayout } from './components/Layout/ClientLayout';
+import { AdminLayout } from './components/Layout/AdminLayout';
+import AdminDashboard from './pages/Admin/AdminDashboard';
+import { CalendarDashboard } from './pages/ClientDashboard/Calendar';
+import { MisIdeas } from './pages/ClientDashboard/MisIdeas';
 
-const App = () => {
+function App() {
   const { user } = useUserStore();
 
-  // Si el usuario necesita completar onboarding
+  // Handle onboarding flow
   if (user && user.needsProfileCompletion) {
     return (
-      <Routes>
-        <Route path="/onboarding" element={<OnboardingForm />} />
-        <Route path="*" element={<Navigate to="/onboarding" replace />} />
-      </Routes>
+  
+        <Routes>
+          <Route path="/onboarding" element={<OnboardingForm />} />
+          <Route path="*" element={<Navigate to="/onboarding" replace />} />
+        </Routes>
+  
     );
   }
 
   return (
-    <Routes>
-      {/* Rutas públicas */}
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginForm />} />
-      <Route path="/register" element={<RegisterForm />} />
+ 
+      <Routes>
+        {/* Public routes */}
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginForm />} />
+        <Route path="/register" element={<RegisterForm />} />
 
-      {/* Rutas protegidas */}
-      {user ? (
-        <Route element={<ProtectedLayout />}>
+        {/* Admin routes */}
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="users" element={<div>Página de Usuarios - Próximamente</div>} />
+          <Route path="content-ideas" element={<div>Página de Gestión de Contenido - Próximamente</div>} />
+          <Route path="analytics" element={<div>Página de Analíticas - Próximamente</div>} />
+          <Route path="subscriptions" element={<div>Página de Suscripciones - Próximamente</div>} />
+          <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
+        </Route>
+
+        {/* Client routes */}
+        <Route element={<ClientLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/social-accounts" element={<SocialAccounts />} />
-          <Route path="/content-generator" element={<ContentIdeasDashboard />} />
+          <Route path="/content-generator" element={<ContentGenerator />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/calendar" element={<CalendarDashboard />} />
+          <Route path="/mis-ideas" element={<MisIdeas />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>
-      ) : (
-        <Route path="*" element={<Navigate to="/" replace />} />
-      )}
-    </Routes>
+      </Routes>
   );
-};
+}
 
 export default App;
