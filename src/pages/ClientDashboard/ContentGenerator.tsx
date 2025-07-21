@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Sparkles, RefreshCw, ImagePlus, Smartphone, Check, Copy, Download } from 'lucide-react';
 import { contentAPI } from '../../services/api';
 import { useUserStore } from '../../stores/userStore';
+import { useAgentStore } from '../../stores/agentStore';
+import AgentSelection from '../../components/ClientDashboard/AgentSelection';
 import type { ContentIdea } from '../../types';
 
 interface GeneratedIdea {
@@ -15,6 +17,7 @@ interface GeneratedIdea {
 
 export const ContentGenerator: React.FC = () => {
   const user = useUserStore((state) => state.user);
+  const { selectedAgent } = useAgentStore();
   const [ideas, setIdeas] = useState<GeneratedIdea[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [regenerating, setRegenerating] = useState<boolean>(false);
@@ -24,6 +27,7 @@ export const ContentGenerator: React.FC = () => {
   const [imageLoading, setImageLoading] = useState<{ [key: string]: boolean }>({});
   const [copied, setCopied] = useState<boolean>(false);
   const [downloadingImage, setDownloadingImage] = useState<boolean>(false);
+  const [showAgentSelection, setShowAgentSelection] = useState<boolean>(false);
 
   const validateTopic = () => {
     if (!topic.trim()) {
@@ -40,12 +44,12 @@ export const ContentGenerator: React.FC = () => {
     setLoading(true);
     try {
       const response = await contentAPI.generateIdeas(topic.trim());
-      const processedIdeas = (response.ideas || []).map((idea: any, index: number) => ({
-        _id: idea._id || `idea-${Date.now()}-${index}`,
-        title: idea.title,
-        content: idea.content,
+      const processedIdeas = (Array.isArray(response) ? response : response.ideas || []).map((idea: any, index: number) => ({
+        _id: idea._id || idea.id || `idea-${Date.now()}-${index}`,
+        title: idea.title || `Idea de Contenido ${index + 1}`,
+        content: idea.content || idea.text || '',
         hashtags: idea.hashtags || [],
-        imageUrl: idea.media?.find((m: any) => m.type === 'image')?.url || ''
+        imageUrl: idea.imageUrl || idea.media?.find((m: any) => m.type === 'image')?.url || ''
       }));
       setIdeas(processedIdeas);
       if (processedIdeas.length > 0) {
@@ -65,12 +69,12 @@ export const ContentGenerator: React.FC = () => {
     setRegenerating(true);
     try {
       const response = await contentAPI.generateIdeas(topic.trim());
-      const processedIdeas = (response.ideas || []).map((idea: any, index: number) => ({
-        _id: idea._id || `idea-${Date.now()}-${index}`,
-        title: idea.title,
-        content: idea.content,
+      const processedIdeas = (Array.isArray(response) ? response : response.ideas || []).map((idea: any, index: number) => ({
+        _id: idea._id || idea.id || `idea-${Date.now()}-${index}`,
+        title: idea.title || `Idea de Contenido ${index + 1}`,
+        content: idea.content || idea.text || '',
         hashtags: idea.hashtags || [],
-        imageUrl: idea.media?.find((m: any) => m.type === 'image')?.url || ''
+        imageUrl: idea.imageUrl || idea.media?.find((m: any) => m.type === 'image')?.url || ''
       }));
       setIdeas(processedIdeas);
       if (processedIdeas.length > 0) {
@@ -88,7 +92,7 @@ export const ContentGenerator: React.FC = () => {
     setImageLoading(prev => ({ ...prev, [ideaId]: true }));
     try {
       const response = await contentAPI.generateImage(ideaId);
-      const imageUrl = response.idea?.media?.find((m: any) => m.type === 'image')?.url || '';
+      const imageUrl = response.imageUrl || response.idea?.media?.find((m: any) => m.type === 'image')?.url || '';
       
       setIdeas(prev => prev.map(idea => 
         idea._id === ideaId 
@@ -437,6 +441,48 @@ export const ContentGenerator: React.FC = () => {
           >
             Generar Ideas
           </button>
+        </div>
+      )}
+    {/* Agent Selection */}
+    <div className="bg-white p-6 rounded-xl shadow-md">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-bold text-gray-900 mb-1">Agente de Contenido</h2>
+          <p className="text-sm text-gray-600">
+            {selectedAgent 
+              ? `Usando: ${selectedAgent.name} (${selectedAgent.personality})`
+              : 'Selecciona un agente para personalizar tu contenido'
+            }
+          </p>
+        </div>
+        <button
+          onClick={() => setShowAgentSelection(true)}
+          className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-600 transition-colors"
+        >
+          {selectedAgent ? 'Cambiar Agente' : 'Seleccionar Agente'}
+        </button>
+      </div>
+    </div>
+
+      {/* Agent Selection Modal */}
+      {showAgentSelection && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl max-w-4xl w-full max-h-[80vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-2xl font-bold text-gray-900">Selecciona tu Agente</h2>
+                <button
+                  onClick={() => setShowAgentSelection(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <AgentSelection />
+            </div>
+          </div>
         </div>
       )}
     </div>
