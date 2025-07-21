@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { EnhancedContentCard } from '../../components/Content/EnhancedContentCard';
 import { contentAPI } from '../../services/api';
+import { useToast } from '../../components/Toast';
 import type { ContentIdea } from '../../types';
 
 export const MisIdeas: React.FC = () => {
@@ -16,6 +17,7 @@ export const MisIdeas: React.FC = () => {
   const [hasNextPage, setHasNextPage] = useState<boolean>(false);
   const [hasPrevPage, setHasPrevPage] = useState<boolean>(false);
   const [downloadingImage, setDownloadingImage] = useState<{ [key: string]: boolean }>({});
+  const { showToast, ToastContainer } = useToast();
 
   useEffect(() => {
     fetchIdeas();
@@ -86,8 +88,10 @@ export const MisIdeas: React.FC = () => {
     try {
       await contentAPI.generateImage(ideaId);
       await fetchIdeas();
+      showToast('¡Imagen generada con éxito! Recuerda que las imágenes son temporales y debes descargarlas antes de que expiren', 'success');
     } catch (error) {
       console.error('Error generating image:', error);
+      showToast('Error al generar la imagen. Por favor, intenta de nuevo.', 'error');
     } finally {
       setImageLoading(prev => ({ ...prev, [ideaId]: false }));
     }
@@ -327,6 +331,7 @@ export const MisIdeas: React.FC = () => {
           {renderPagination()}
         </div>
       )}
+      <ToastContainer />
     </div>
   );
 };

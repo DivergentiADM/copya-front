@@ -1,5 +1,5 @@
 import React, { useState, ChangeEvent, useRef } from 'react';
-import { Calendar, ImagePlus, Upload, Check, Heart, MessageCircle, Send, Download, Edit3, BarChart3, Sparkles, Copy, ExternalLink, Clock } from 'lucide-react';
+import { Calendar, ImagePlus, Upload, Check, Heart, MessageCircle, Send, Download, Edit3, BarChart3, Sparkles, Copy, ExternalLink } from 'lucide-react';
 import type { ContentIdea } from '../../types';
 
 interface EnhancedContentCardProps {
@@ -24,11 +24,9 @@ export const EnhancedContentCard: React.FC<EnhancedContentCardProps> = ({
   const [activeTab, setActiveTab] = useState<'preview' | 'platforms' | 'metrics'>('preview');
   const [selectedPlatform, setSelectedPlatform] = useState<string>('instagram');
   const [copied, setCopied] = useState(false);
-  const [showExpirationWarning, setShowExpirationWarning] = useState(false);
 
   const imageMedia = idea.media?.filter(m => m.type === 'image') || [];
   const hasImages = imageMedia.length > 0;
-  const hasTemporaryImage = hasImages && imageMedia.some(img => img.url?.includes('openai.com'));
 
   const handleGenerateImage = () => {
     onGenerateImage(idea._id);
@@ -36,13 +34,6 @@ export const EnhancedContentCard: React.FC<EnhancedContentCardProps> = ({
 
   const handleDownloadImage = (imageUrl: string, title: string) => {
     onDownloadImage(imageUrl, title);
-    setShowExpirationWarning(false);
-  };
-
-  const handleImageLoad = () => {
-    if (hasTemporaryImage) {
-      setShowExpirationWarning(true);
-    }
   };
   
   const platforms = ['instagram', 'facebook', 'linkedin'];
@@ -141,52 +132,26 @@ export const EnhancedContentCard: React.FC<EnhancedContentCardProps> = ({
       <div className="p-4">
         {activeTab === 'preview' && (
           <div className="space-y-4">
-            {/* Image Section */}
+            {/* Image Section - Only show placeholder unless explicitly requested */}
             {hasImages ? (
-              <div className="relative group">
-                <img
-                  src={imageMedia[0].url}
-                  alt={idea.title}
-                  className="w-full h-64 object-cover rounded-lg"
-                  onLoad={handleImageLoad}
-                />
-                
-                {/* Expiration Warning */}
-                {hasTemporaryImage && (
-                  <div className="absolute top-2 left-2 bg-yellow-500 text-white px-2 py-1 rounded-lg text-xs flex items-center gap-1">
-                    <Clock size={12} />
-                    Expira en 1 hora
+              <div className="bg-gray-50 rounded-lg p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-700">Imagen disponible</p>
+                    <p className="text-xs text-gray-500">Las imágenes son temporales y expiran en 1 hora</p>
                   </div>
-                )}
-                
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-200 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100">
                   <button
                     onClick={() => handleDownloadImage(imageMedia[0].url, idea.title)}
-                    className="bg-white/90 backdrop-blur-sm text-gray-800 px-4 py-2 rounded-full hover:bg-white transition-all duration-200 flex items-center gap-2 shadow-lg transform scale-95 group-hover:scale-100"
+                    className="bg-purple-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-purple-600 transition-colors flex items-center gap-1"
                     title="Descargar imagen"
                   >
-                    <Download size={16} className="text-blue-600" />
-                    <span className="text-sm font-medium">Descargar</span>
+                    <Download size={14} />
+                    <span>Descargar</span>
                   </button>
                 </div>
-                
-                {/* Expiration Warning Toast */}
-                {showExpirationWarning && (
-                  <div className="absolute -bottom-16 left-0 right-0 bg-yellow-50 border border-yellow-200 p-3 rounded-lg text-sm">
-                    <div className="flex items-start gap-2">
-                      <Clock size={16} className="text-yellow-600 mt-0.5" />
-                      <div>
-                        <p className="font-medium text-yellow-800">¡Importante!</p>
-                        <p className="text-yellow-700 text-xs">
-                          Esta imagen expira en 1 hora. ¡Descárgala ahora para no perderla!
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
             ) : (
-              <div className="w-full h-64 bg-gray-100 rounded-lg flex flex-col items-center justify-center">
+              <div className="w-full h-48 bg-gray-100 rounded-lg flex flex-col items-center justify-center">
                 <div className="text-center">
                   <ImagePlus className="w-12 h-12 text-gray-400 mx-auto mb-2" />
                   <p className="text-gray-500 text-sm mb-3">Sin imagen generada</p>
