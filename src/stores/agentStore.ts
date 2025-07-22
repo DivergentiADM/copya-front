@@ -17,8 +17,16 @@ export const useAgentStore = create<AgentStore>((set) => ({
   fetchAgents: async () => {
     set({ loading: true });
     try {
-      const response = await agentAPI.getAgents();
-      set({ agents: response.data || [] });
+      const agentsData = await agentAPI.getAgents();
+      // Map backend data to frontend format
+      const mappedAgents = (agentsData || []).map((agent: any) => ({
+        id: agent._id,
+        name: agent.name,
+        description: agent.description || agent.promptInfo,
+        personality: agent.personality || agent.communicationStyle?.personality || 'Agente Virtual',
+        avatar: agent.avatar || 'https://via.placeholder.com/150x150.png?text=Agent'
+      }));
+      set({ agents: mappedAgents });
     } catch (error) {
       console.error('Error fetching agents:', error);
     } finally {

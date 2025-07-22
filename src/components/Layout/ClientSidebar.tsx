@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { 
   Home, 
@@ -16,6 +16,9 @@ import {
   Target,
   Video
 } from 'lucide-react';
+import { useAgentStore } from '../../stores/agentStore';
+import SidebarAgentCard from '../ClientDashboard/SidebarAgentCard';
+import AgentDetailsDialog from '../ClientDashboard/AgentDetailsDialog';
 
 interface ClientSidebarProps {
   isOpen: boolean;
@@ -24,6 +27,17 @@ interface ClientSidebarProps {
 
 export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose }) => {
   const location = useLocation();
+  const { agents, selectedAgent, loading, fetchAgents, selectAgent } = useAgentStore();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  useEffect(() => {
+    fetchAgents();
+  }, [fetchAgents]);
+
+  const handleSelectAgent = async (agentId: string) => {
+    await selectAgent(agentId);
+    setIsDialogOpen(false);
+  };
 
   const menuSections = [
     {
@@ -91,6 +105,13 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
           </div>
         </div>
 
+        {/* Agent Selection */}
+        <SidebarAgentCard
+          agent={selectedAgent}
+          onOpenDialog={() => setIsDialogOpen(true)}
+          loading={loading}
+        />
+
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto py-4">
           {menuSections.map((section, sectionIndex) => (
@@ -140,6 +161,16 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
           </div>
         </div>
       </aside>
+
+      {/* Agent Selection Dialog */}
+      <AgentDetailsDialog
+        isOpen={isDialogOpen}
+        onClose={() => setIsDialogOpen(false)}
+        agents={agents}
+        selectedAgent={selectedAgent}
+        onSelectAgent={handleSelectAgent}
+        loading={loading}
+      />
     </>
   );
 };

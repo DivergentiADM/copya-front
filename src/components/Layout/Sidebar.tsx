@@ -9,7 +9,9 @@ import {
   Settings,
   Calendar,
   BarChart2,
-  Star
+  Star,
+  Users,
+  Bot
 } from 'react-feather';
 
 interface SidebarProps {
@@ -30,6 +32,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { path: '/mis-ideas', icon: <Star size={20} />, label: 'Mis IIdeas de Contenido' },
     { path: '/calendar', icon: <Calendar size={20} />, label: 'Calendario' },
     { path: '/analytics', icon: <BarChart2 size={20} />, label: 'Analíticas' },
+    { path: '/agents', icon: <Bot size={20} />, label: 'Agentes IA' },
     { path: '/profile', icon: <User size={20} />, label: 'Perfil' },
     { path: '/settings', icon: <Settings size={20} />, label: 'Configuración' },
   ];
