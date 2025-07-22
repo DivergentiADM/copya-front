@@ -101,14 +101,45 @@ const VideoStorytelling: React.FC = () => {
   // Form state
   const [formData, setFormData] = useState({
     content: '',
-    platform: 'instagram',
-    format: 'reel',
+    platform: '',
+    format: '',
     duration: 30,
-    lighting: 'natural',
+    lighting: '',
     style: 'professional',
     targetAudience: '',
     businessContext: {}
   });
+
+  // Set default values after data loads
+  useEffect(() => {
+    if (videoFormats?.availablePlatforms?.length > 0 && !formData.platform) {
+      const defaultPlatform = videoFormats.availablePlatforms.includes('instagram') 
+        ? 'instagram' 
+        : videoFormats.availablePlatforms[0];
+      setFormData(prev => ({ ...prev, platform: defaultPlatform }));
+    }
+  }, [videoFormats, formData.platform]);
+
+  useEffect(() => {
+    if (formData.platform && videoFormats?.formats?.[formData.platform] && !formData.format) {
+      const availableFormats = Object.keys(videoFormats.formats[formData.platform]);
+      if (availableFormats.length > 0) {
+        const defaultFormat = availableFormats.includes('reel') 
+          ? 'reel' 
+          : availableFormats[0];
+        setFormData(prev => ({ ...prev, format: defaultFormat }));
+      }
+    }
+  }, [formData.platform, videoFormats, formData.format]);
+
+  useEffect(() => {
+    if (lightingStyles?.availableStyles?.length > 0 && !formData.lighting) {
+      const defaultLighting = lightingStyles.availableStyles.includes('natural') 
+        ? 'natural' 
+        : lightingStyles.availableStyles[0];
+      setFormData(prev => ({ ...prev, lighting: defaultLighting }));
+    }
+  }, [lightingStyles, formData.lighting]);
 
   useEffect(() => {
     loadInitialData();
@@ -146,7 +177,19 @@ const VideoStorytelling: React.FC = () => {
   };
 
   const handleInputChange = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData(prev => {
+      const newData = { ...prev, [field]: value };
+      
+      // Reset format when platform changes to ensure it's valid
+      if (field === 'platform' && value !== prev.platform) {
+        const availableFormats = videoFormats?.formats?.[value] 
+          ? Object.keys(videoFormats.formats[value]) 
+          : [];
+        newData.format = availableFormats.length > 0 ? availableFormats[0] : '';
+      }
+      
+      return newData;
+    });
   };
 
   const renderStep1 = () => (
@@ -172,13 +215,18 @@ const VideoStorytelling: React.FC = () => {
           <select
             value={formData.platform}
             onChange={(e) => handleInputChange('platform', e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            disabled={loading || !videoFormats?.availablePlatforms}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
           >
-            {videoFormats?.availablePlatforms?.map((platform: string) => (
-              <option key={platform} value={platform} className="capitalize">
-              {platform.charAt(0).toUpperCase() + platform.slice(1)}
-              </option>
-            ))}
+            {loading && !videoFormats?.availablePlatforms ? (
+              <option value="">Cargando plataformas...</option>
+            ) : (
+              videoFormats?.availablePlatforms?.map((platform: string) => (
+                <option key={platform} value={platform} className="capitalize">
+                {platform.charAt(0).toUpperCase() + platform.slice(1)}
+                </option>
+              ))
+            )}
           </select>
         </div>
 
@@ -189,15 +237,20 @@ const VideoStorytelling: React.FC = () => {
           <select
             value={formData.format}
             onChange={(e) => handleInputChange('format', e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            disabled={loading || !formData.platform || !videoFormats?.formats?.[formData.platform]}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
           >
-            {formData.platform && videoFormats?.formats?.[formData.platform] && 
-              Object.keys(videoFormats.formats[formData.platform]).map(format => (
+            {!formData.platform ? (
+              <option value="">Selecciona una plataforma primero</option>
+            ) : loading && !videoFormats?.formats?.[formData.platform] ? (
+              <option value="">Cargando formatos...</option>
+            ) : (
+              Object.keys(videoFormats.formats[formData.platform] || {}).map(format => (
                 <option key={format} value={format} className="capitalize">
                   {format.charAt(0).toUpperCase() + format.slice(1)}
                 </option>
               ))
-            }
+            )}
           </select>
         </div>
       </div>
@@ -224,13 +277,18 @@ const VideoStorytelling: React.FC = () => {
           <select
             value={formData.lighting}
             onChange={(e) => handleInputChange('lighting', e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            disabled={loading || !lightingStyles?.availableStyles}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
           >
-            {lightingStyles?.availableStyles?.map((style: string) => (
-              <option key={style} value={style} className="capitalize">
-              {style.charAt(0).toUpperCase() + style.slice(1)}
-              </option>
-            ))}
+            {loading && !lightingStyles?.availableStyles ? (
+              <option value="">Cargando estilos...</option>
+            ) : (
+              lightingStyles?.availableStyles?.map(style => (
+                <option key={style} value={style} className="capitalize">
+                  {style.charAt(0).toUpperCase() + style.slice(1)}
+                </option>
+              ))
+            )}
           </select>
         </div>
 

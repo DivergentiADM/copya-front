@@ -51,8 +51,8 @@ export const useStorytellingStore = create<StorytellingState>()(
         try {
           const response = await storytellingAPI.generateVideoStory(params);
           const newStory = {
-            ...response.videoStory,
-            id: response.storytellingId,
+            ...response.data.videoStory,
+            id: response.data.storytellingId,
             createdAt: new Date(),
             status: 'draft'
           };
@@ -75,7 +75,7 @@ export const useStorytellingStore = create<StorytellingState>()(
         set({ loading: true, error: null });
         try {
           const response = await storytellingAPI.getVideoFormats();
-          set({ videoFormats: response, loading: false });
+          set({ videoFormats: response.data, loading: false });
         } catch (error) {
           set({ error: 'Error al cargar formatos de video', loading: false });
         }
@@ -85,7 +85,7 @@ export const useStorytellingStore = create<StorytellingState>()(
         set({ loading: true, error: null });
         try {
           const response = await storytellingAPI.getLightingStyles();
-          set({ lightingStyles: response, loading: false });
+          set({ lightingStyles: response.data, loading: false });
         } catch (error) {
           set({ error: 'Error al cargar estilos de iluminación', loading: false });
         }
