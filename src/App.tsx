@@ -6,6 +6,7 @@ import { RegisterForm } from './components/Auth/RegisterForm';
 import { Dashboard } from './pages/ClientDashboard/Dashboard';
 import { SocialAccounts } from './pages/ClientDashboard/SocialAccounts';
 import { ContentGenerator } from './pages/ClientDashboard/ContentGenerator';
+import { ImageGenerator } from './pages/ClientDashboard/ImageGenerator';
 import { Profile } from './pages/ClientDashboard/Profile';
 import { OnboardingForm } from './pages/OnboardingForm';
 import { ClientLayout } from './components/Layout/ClientLayout';
@@ -53,6 +54,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/social-accounts" element={<SocialAccounts />} />
           <Route path="/content-generator" element={<ContentGenerator />} />
+          <Route path="/image-generator" element={<ImageGenerator />} />
           <Route path="/video-storytelling" element={<VideoStorytelling />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/calendar" element={<CalendarDashboard />} />

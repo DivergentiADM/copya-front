@@ -44,7 +44,7 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
       title: 'Principal',
       items: [
         { path: '/dashboard', icon: Home, label: 'Dashboard', badge: null },
-        { path: '/imagen-generator', icon: Sparkles, label: 'Generador de imagenes con IA', badge: 'Nuevo' },
+        { path: '/image-generator', icon: Sparkles, label: 'Generador de imágenes con IA', badge: 'Nuevo' },
       ]
     },
     {

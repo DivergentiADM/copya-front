@@ -3,10 +3,11 @@ import { TrendingUp, Users, Share2, Calendar } from 'lucide-react';
 import { StatsCard } from '../../components/ClientDashboard/StatsCard';
 import { RecentPosts } from '../../components/ClientDashboard/RecentPosts';
 import { ContentCalendar } from '../../components/ClientDashboard/ContentCalendar';
-
+import ClearUserDataButton from '../../components/ClearUser';
 export const Dashboard: React.FC = () => {
   return (
     <div className="space-y-6">
+        <ClearUserDataButton/>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
