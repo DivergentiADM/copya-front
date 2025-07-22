@@ -87,23 +87,29 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
         />
       )}
 
-      <aside 
-        className={`fixed inset-y-0 left-0 z-40 w-72 bg-white shadow-xl transform transition-transform duration-300 ease-in-out ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        } md:translate-x-0 md:static`}
-      >
-        {/* Header */}
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-lg">CB</span>
-            </div>
-            <div>
-              <div className="text-xl font-bold text-gray-900">ContentBold</div>
-              <div className="text-xs text-gray-500">Content Automation</div>
-            </div>
-          </div>
-        </div>
+     <aside 
+  className={`fixed inset-y-0 left-0 z-40 w-72 bg-white shadow-xl transform transition-transform duration-300 ease-in-out ${
+    isOpen ? 'translate-x-0' : '-translate-x-full'
+  } md:translate-x-0 md:static`}
+>
+  {/* Header del Sidebar */}
+  <div className="p-6 border-b border-gray-200 flex flex-col items-center justify-center">
+    <div className="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-2xl p-1.5 mb-2 shadow-md">
+      <img 
+        src="/logoDahs.jpeg" 
+        alt="Logo de Copya" 
+        className="h-14 w-14 rounded-xl" 
+      />
+    </div>
+  
+  </div>
+
+
+  
+  {/* Menú de Navegación (ejemplo) */}
+  <nav className="mt-4 px-4">
+    
+
 
         {/* Agent Selection */}
         <SidebarAgentCard
@@ -160,6 +166,7 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
             </button>
           </div>
         </div>
+        </nav>
       </aside>
 
       {/* Agent Selection Dialog */}

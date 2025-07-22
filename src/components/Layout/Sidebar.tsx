@@ -46,7 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       } md:translate-x-0 md:static`}
     >
       <div className="p-4 border-b">
-        <div className="text-xl font-bold text-purple-700">ContentBold</div>
+        <div className="text-xl font-bold text-purple-700">Copya</div>
       </div>
       
       <nav className="mt-5">
