@@ -22,12 +22,12 @@ function App() {
   // Handle onboarding flow
   if (user && user.needsProfileCompletion) {
     return (
-  
-        <Routes>
-          <Route path="/onboarding" element={<OnboardingForm />} />
-          <Route path="*" element={<Navigate to="/onboarding" replace />} />
-        </Routes>
-  
+      <Routes>
+        <Route path="/onboarding" element={<OnboardingForm />} />
+        <Route path="/login" element={<Navigate to="/onboarding" replace />} />
+        <Route path="/register" element={<Navigate to="/onboarding" replace />} />
+        <Route path="*" element={<Navigate to="/onboarding" replace />} />
+      </Routes>
     );
   }
 

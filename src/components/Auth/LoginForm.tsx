@@ -19,7 +19,7 @@ export const LoginForm: React.FC = () => {
       setIsLoading(true);
       setError(null);
       await login(data);
-      navigate('/dashboard'); // Redirigir al dashboard después de login exitoso
+      // Let App.tsx handle the routing based on needsProfileCompletion
     } catch (err: any) {
       console.error("Login error:", err);
       setError(err.message || 'Error al iniciar sesión. Por favor intenta de nuevo.');
@@ -33,7 +33,7 @@ export const LoginForm: React.FC = () => {
       setIsLoading(true);
       setError(null);
       await signInWithGoogle();
-      navigate('/dashboard'); // Redirigir al dashboard después de login exitoso
+      // Let App.tsx handle the routing based on needsProfileCompletion
     } catch (err: any) {
       console.error("Google sign-in error:", err);
       setError(err.message || 'Error al iniciar sesión con Google. Por favor intenta de nuevo.');

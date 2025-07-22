@@ -34,7 +34,9 @@ async function fetchData<T>(url: string, options: RequestOptions = {}): Promise<
     throw new Error(errorData.message || 'Something went wrong');
   }
   const data = await response.json();
-  return data.data;
+  console.log(data);
+  
+  return data;
 }
 
 // Auth API

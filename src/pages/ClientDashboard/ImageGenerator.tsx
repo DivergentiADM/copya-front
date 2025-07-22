@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Image, Download, RefreshCw, Copy } from 'react-feather';
 import { useUserStore } from '../../stores/userStore';
 import { useContentStore } from '../../stores/contentStore';
@@ -119,7 +119,7 @@ export const ImageGenerator: React.FC = () => {
                       key={idea.id}
                       onClick={() => setSelectedIdea(idea.id)}
                       className={`p-4 border rounded-lg cursor-pointer transition-all ${
-                        selectedIdea === idea._id
+                        selectedIdea === idea.id
                           ? 'border-purple-500 bg-purple-50'
                           : 'border-gray-200 hover:border-purple-300'
                       }`}

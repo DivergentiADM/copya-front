@@ -76,6 +76,7 @@ export const OnboardingForm: React.FC = () => {
         publishingTime: data.publishingTime,
         contentTypes: data.contentTypes.map(type => type.toLowerCase().replace(/ /g, '_')),
       },
+      needsProfileCompletion: false, // Set to false after completion
     };
 
     await updateProfile(profileData);

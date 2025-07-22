@@ -1,12 +1,57 @@
 import { useUserStore } from '../stores/userStore';
+import { useContentStore } from '../stores/contentStore';
+import { useSocialStore } from '../stores/socialStore';
+import { useAgentStore } from '../stores/agentStore';
+import { useStorytellingStore } from '../stores/storytellingStore';
 
 const ClearUser = () => {
   const { logout } = useUserStore();
 
   const handleClear = () => {
+    // Clear all persistent stores
     logout();
-    // For good measure, clear everything
+    
+    // Reset all Zustand stores to initial state
+    useContentStore.setState({
+      ideas: [],
+      scheduledPosts: [],
+      loading: false,
+      error: null
+    });
+    
+    useSocialStore.setState({
+      accounts: [],
+      loading: false
+    });
+    
+    useAgentStore.setState({
+      agents: [],
+      selectedAgent: null,
+      loading: false
+    });
+    
+    useStorytellingStore.setState({
+      stories: [],
+      currentStory: null,
+      loading: false,
+      error: null,
+      videoFormats: null,
+      lightingStyles: null,
+      cameraMovements: null
+    });
+    
+    // Clear all local storage including persisted stores
     localStorage.clear();
+    sessionStorage.clear();
+    
+    // Clear all cache storage
+    if ('caches' in window) {
+      caches.keys().then((names) => {
+        names.forEach(name => caches.delete(name));
+      });
+    }
+    
+    // Force reload to clear any in-memory state
     window.location.href = '/'; // Redirect to home
   };
 

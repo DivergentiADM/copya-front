@@ -24,12 +24,22 @@ interface UserState {
 }
 
 const handleAuthSuccess = async (idToken: string, set: any, userData?: Partial<User>) => {
-  const response = await authAPI.firebaseLogin(idToken, userData);
-  const { user, token, needsProfileCompletion } = response.data;
-  
-  localStorage.setItem('token', token);
-  authAPI.setAuthToken(token);
-  set({ user: { ...user, needsProfileCompletion, role: user.role || 'user' }, loading: false, error: null });
+  console.log('🔑 Firebase login with token:', idToken.substring(0, 20) + '...');
+  try {
+    const response = await authAPI.firebaseLogin(idToken, userData);
+    console.log('📥 Response from backend:', response);
+    console.log(response);
+    
+    const { user, token, needsProfileCompletion } = response;
+    
+    localStorage.setItem('token', token);
+    authAPI.setAuthToken(token);
+    console.log('✅ User logged in:', { ...user, needsProfileCompletion });
+    set({ user: { ...user, needsProfileCompletion, role: user.role || 'user' }, loading: false, error: null });
+  } catch (error) {
+    console.error('❌ Login error:', error);
+    throw error;
+  }
 };
 
 const handleAuthError = (error: any, set: any) => {
