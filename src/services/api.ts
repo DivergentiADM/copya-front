@@ -217,3 +217,60 @@ export const agentAPI = {
   },
 };
 
+// Storytelling API
+export const storytellingAPI = {
+  generateVideoStory: async (params: {
+    content: string;
+    platform: string;
+    format: string;
+    duration: number;
+    lighting: string;
+    style: string;
+    targetAudience?: string;
+    businessContext?: any;
+  }) => {
+    return fetchData<{ videoStory: any; storytellingId: string }>('/storytelling/generate-video', {
+      method: 'POST',
+      body: params,
+    });
+  },
+
+  getVideoFormats: async () => {
+    return fetchData<{ formats: any; availablePlatforms: string[] }>('/storytelling/formats');
+  },
+
+  getLightingStyles: async () => {
+    return fetchData<{ lightingStyles: any; availableStyles: string[] }>('/storytelling/lighting');
+  },
+
+  getCameraMovements: async () => {
+    return fetchData<{ cameraMovements: any; availableMovements: string[] }>('/storytelling/camera-movements');
+  },
+
+  estimateProduction: async (params: {
+    storyboard: any[];
+    lighting: string;
+    style: string;
+  }) => {
+    return fetchData<{ estimation: any }>('/storytelling/estimate-production', {
+      method: 'POST',
+      body: params,
+    });
+  },
+};
+
+// Default export for backward compatibility
+const api = {
+  auth: authAPI,
+  social: socialAPI,
+  content: contentAPI,
+  agent: agentAPI,
+  storytelling: storytellingAPI,
+  get: (url: string) => fetchData(url),
+  post: (url: string, data?: any) => fetchData(url, { method: 'POST', body: data }),
+  put: (url: string, data?: any) => fetchData(url, { method: 'PUT', body: data }),
+  delete: (url: string) => fetchData(url, { method: 'DELETE' }),
+};
+
+export default api;
+

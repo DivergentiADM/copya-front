@@ -13,6 +13,7 @@ import { AdminLayout } from './components/Layout/AdminLayout';
 import AdminDashboard from './pages/Admin/AdminDashboard';
 import { CalendarDashboard } from './pages/ClientDashboard/Calendar';
 import { MisIdeas } from './pages/ClientDashboard/MisIdeas';
+import  VideoStorytelling  from './pages/ClientDashboard/VideoStorytelling';
 
 function App() {
   const { user } = useUserStore();
@@ -52,6 +53,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/social-accounts" element={<SocialAccounts />} />
           <Route path="/content-generator" element={<ContentGenerator />} />
+          <Route path="/video-storytelling" element={<VideoStorytelling />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/calendar" element={<CalendarDashboard />} />
           <Route path="/mis-ideas" element={<MisIdeas />} />

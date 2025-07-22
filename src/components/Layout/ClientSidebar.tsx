@@ -13,7 +13,8 @@ import {
   Clock,
   Image,
   MessageSquare,
-  Target
+  Target,
+  Video
 } from 'lucide-react';
 
 interface ClientSidebarProps {
@@ -29,7 +30,7 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
       title: 'Principal',
       items: [
         { path: '/dashboard', icon: Home, label: 'Dashboard', badge: null },
-        { path: '/content-generator', icon: Sparkles, label: 'Generador IA', badge: 'Nuevo' },
+        { path: '/imagen-generator', icon: Sparkles, label: 'Generador de imagenes con IA', badge: 'Nuevo' },
       ]
     },
     {
@@ -39,6 +40,7 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
         { path: '/content-generator', icon: FileText, label: 'Crear Contenido', badge: null },
         { path: '/calendar', icon: Calendar, label: 'Calendario', badge: null },
         { path: '/scheduled-posts', icon: Clock, label: 'Programados', badge: null },
+        { path: '/video-storytelling', icon: Video, label: 'Video Storytelling', badge: 'Beta' },
       ]
     },
     {
