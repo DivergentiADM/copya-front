@@ -428,19 +428,11 @@ export const ContentGenerator: React.FC = () => {
           <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <Sparkles className="h-12 w-12 text-gray-400" />
           </div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">
-            No hay ideas de contenido aún
-          </h3>
+        
           <p className="text-gray-500 mb-6">
             Ingresa un tema y genera ideas para Instagram
           </p>
-          <button
-            onClick={handleGenerate}
-            disabled={!topic.trim()}
-            className={`bg-gradient-to-r from-purple-500 to-blue-500 text-white px-6 py-3 rounded-lg font-medium hover:from-purple-600 hover:to-blue-600 transition-all duration-200 ${!topic.trim() ? 'opacity-50 cursor-not-allowed' : ''}`}
-          >
-            Generar Ideas
-          </button>
+          
         </div>
       )}
     {/* Agent Selection */}
