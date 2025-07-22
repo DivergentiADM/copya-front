@@ -19,12 +19,12 @@ export const useAgentStore = create<AgentStore>((set) => ({
     try {
       const agentsData = await agentAPI.getAgents();
       // Map backend data to frontend format
-      const mappedAgents = (agentsData || []).map((agent: any) => ({
+      const mappedAgents = (agentsData.data || []).map((agent: any) => ({
         id: agent._id,
         name: agent.name,
         description: agent.description || agent.promptInfo,
         personality: agent.personality || agent.communicationStyle?.personality || 'Agente Virtual',
-        avatar: agent.avatar || 'https://via.placeholder.com/150x150.png?text=Agent'
+        avatar: agent.avatar 
       }));
       set({ agents: mappedAgents });
     } catch (error) {

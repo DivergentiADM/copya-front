@@ -18,8 +18,10 @@ export const MisIdeas: React.FC = () => {
   const [hasPrevPage, setHasPrevPage] = useState<boolean>(false);
   const [downloadingImage, setDownloadingImage] = useState<{ [key: string]: boolean }>({});
   const { showToast, ToastContainer } = useToast();
+  console.log(ideas);
 
   useEffect(() => {
+    console.log('🔄 MisIdeas useEffect triggered');
     fetchIdeas();
   }, [currentPage, searchTerm, startDate, endDate]);
 
@@ -44,17 +46,44 @@ export const MisIdeas: React.FC = () => {
         endDate: endDate || undefined,
       };
       
+      console.log('🔍 Fetching ideas with params:', params);
       const response = await contentAPI.getIdeas(params);
+      console.log('📥 Response from backend:', response);
+      console.log('📝 Ideas received:', response.ideas);
+      
       setIdeas(processIdeas(response.ideas || []));
       setTotalPages(response.pagination.totalPages);
       setTotalCount(response.pagination.totalCount);
       setHasNextPage(response.pagination.hasNextPage);
       setHasPrevPage(response.pagination.hasPrevPage);
     } catch (err) {
-      console.error('Error fetching ideas:', err);
+      console.error('❌ Error fetching ideas:', err);
+      // Si hay error, mostrar ideas vacías
+      setIdeas([]);
+      setTotalPages(1);
+      setTotalCount(0);
     } finally {
       setLoading(false);
     }
+  };
+
+  // Función temporal para verificar si hay ideas sin filtros
+  const fetchAllIdeas = async () => {
+    console.log('🎯 Fetching ALL ideas without filters');
+    try {
+      const response = await contentAPI.getIdeas({ limit: 50 });
+      console.log('🔍 ALL Ideas:', response.ideas);
+      console.log('📊 Count:', response.ideas?.length);
+    } catch (error) {
+      console.error('❌ Error fetching all ideas:', error);
+    }
+  };
+
+  // Agregar botón temporal para verificar
+  const handleDebug = () => {
+    console.log('🐛 Debug: Current ideas state:', ideas);
+    console.log('🐛 Debug: Current filters:', { searchTerm, startDate, endDate });
+    fetchAllIdeas();
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -310,7 +339,15 @@ export const MisIdeas: React.FC = () => {
             </svg>
           </div>
           <h3 className="text-xl font-semibold text-gray-900 mb-2">No tienes ideas guardadas</h3>
-          <p className="text-gray-500 mb-6">Comienza generando contenido en el generador de ideas</p>
+          <p className="text-gray-500 mb-6">
+            {ideas.length === 0 ? "Comienza generando contenido en el generador de ideas" : "Intenta ajustar los filtros"}
+          </p>
+          <button 
+            onClick={handleDebug}
+            className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors"
+          >
+            Verificar ideas disponibles
+          </button>
         </div>
       ) : (
         <div>

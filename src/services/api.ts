@@ -33,8 +33,8 @@ async function fetchData<T>(url: string, options: RequestOptions = {}): Promise<
     const errorData = await response.json().catch(() => ({ message: response.statusText }));
     throw new Error(errorData.message || 'Something went wrong');
   }
-  const data = await response.json();
-  console.log(data);
+ const data = await response.json();
+  
   
   return data;
 }
@@ -140,19 +140,46 @@ export const contentAPI = {
       limit: number;
     };
   }> => {
-    const queryParams = new URLSearchParams();
-    
-    if (params) {
-      Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== '') {
-          queryParams.append(key, value.toString());
-        }
-      });
-    }
-    
-    const url = `/content/ideas${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
-    return fetchData(url);
-  },
+  const queryParams = new URLSearchParams();
+  
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      // Se mantiene tu lógica, que es correcta
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, value.toString());
+      }
+    });
+  }
+  
+  const url = `/content/ideas${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+  
+  // --- INICIO DE LA CORRECCIÓN ---
+
+  // 1. Esperamos a que la promesa de fetchData se resuelva
+  const response = await fetchData(url); 
+
+  // 2. Verificamos si la respuesta fue exitosa y contiene la propiedad 'data'
+  if (response && response.success && response.data) {
+    // 3. Devolvemos únicamente la propiedad 'data', que coincide con el tipo de retorno de la función
+    return response.data;
+  } else {
+    // 4. En caso de error, lanzamos una excepción o devolvemos un estado vacío
+    // Esto previene errores en los componentes que esperan 'ideas' y 'pagination'
+    console.error("Error al obtener las ideas o la respuesta no tiene el formato esperado:", response);
+    return {
+      ideas: [],
+      pagination: {
+        currentPage: 1,
+        totalPages: 1,
+        totalCount: 0,
+        hasNextPage: false,
+        hasPrevPage: false,
+        limit: params?.limit || 10
+      }
+    };
+  }
+  // --- FIN DE LA CORRECCIÓN ---
+},
 
   publishNow: async (contentId: string, platforms: string[]) => {
     return fetchData<{ message: string }>('/content/ideas/publish', {

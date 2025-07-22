@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { Sparkles, RefreshCw, ImagePlus, Smartphone, Check, Copy, Download } from 'lucide-react';
+import React, {  useState } from 'react';
+import { Sparkles, RefreshCw, ImagePlus, Smartphone, Check, Copy, Download, LogIn } from 'lucide-react';
 import { contentAPI } from '../../services/api';
 import { useUserStore } from '../../stores/userStore';
 import { useAgentStore } from '../../stores/agentStore';
 import AgentSelection from '../../components/ClientDashboard/AgentSelection';
-import type { ContentIdea } from '../../types';
+import { log } from 'console';
+
 
 interface GeneratedIdea {
   _id: string;
@@ -44,13 +45,33 @@ export const ContentGenerator: React.FC = () => {
     setLoading(true);
     try {
       const response = await contentAPI.generateIdeas(topic.trim());
-      const processedIdeas = (Array.isArray(response) ? response : response.ideas || []).map((idea: any, index: number) => ({
+      console.log('API Response:', response);
+      const ideasArray = response.data?.ideas || [];
+     // 2. El resto de tu lógica de mapeo ya es excelente y no necesita cambios.
+      interface IdeaMedia {
+        type: string;
+        url: string;
+      }
+
+      interface RawIdea {
+        _id?: string;
+        id?: string;
+        title?: string;
+        content?: string;
+        text?: string;
+        hashtags?: string[];
+        media?: IdeaMedia[];
+      }
+
+      const processedIdeas: GeneratedIdea[] = ideasArray.map((idea: RawIdea, index: number): GeneratedIdea => ({
         _id: idea._id || idea.id || `idea-${Date.now()}-${index}`,
         title: idea.title || `Idea de Contenido ${index + 1}`,
         content: idea.content || idea.text || '',
         hashtags: idea.hashtags || [],
-        imageUrl: idea.imageUrl || idea.media?.find((m: any) => m.type === 'image')?.url || ''
+        imageUrl: idea.media?.find((m: IdeaMedia) => m.type === 'image')?.url || ''
       }));
+      console.log('Generated Ideas:', processedIdeas  );
+      
       setIdeas(processedIdeas);
       if (processedIdeas.length > 0) {
         setSelectedIdea(processedIdeas[0]);
@@ -74,7 +95,7 @@ export const ContentGenerator: React.FC = () => {
         title: idea.title || `Idea de Contenido ${index + 1}`,
         content: idea.content || idea.text || '',
         hashtags: idea.hashtags || [],
-        imageUrl: idea.imageUrl || idea.media?.find((m: any) => m.type === 'image')?.url || ''
+        imageUrl: idea.media?.find((m: any) => m.type === 'image')?.url || ''
       }));
       setIdeas(processedIdeas);
       if (processedIdeas.length > 0) {
@@ -92,7 +113,9 @@ export const ContentGenerator: React.FC = () => {
     setImageLoading(prev => ({ ...prev, [ideaId]: true }));
     try {
       const response = await contentAPI.generateImage(ideaId);
-      const imageUrl = response.imageUrl || response.idea?.media?.find((m: any) => m.type === 'image')?.url || '';
+      console.log(response);
+      
+      const imageUrl = response.data.idea?.media?.find((m: any) => m.type === 'image')?.url || '';
       
       setIdeas(prev => prev.map(idea => 
         idea._id === ideaId 

@@ -106,9 +106,7 @@ export const useStorytellingStore = create<StorytellingState>()(
         try {
           // This would need a new API endpoint for fetching user stories
           // For now, we'll use the existing stories from local storage
-          const currentStories = get().stories;
           set({ loading: false });
-          return currentStories;
         } catch (error) {
           set({ error: 'Error al cargar historias del usuario', loading: false });
         }

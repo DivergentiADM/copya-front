@@ -174,9 +174,9 @@ const VideoStorytelling: React.FC = () => {
             onChange={(e) => handleInputChange('platform', e.target.value)}
             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            {videoFormats?.availablePlatforms?.map(platform => (
+            {videoFormats?.availablePlatforms?.map((platform: string) => (
               <option key={platform} value={platform} className="capitalize">
-                {platform.charAt(0).toUpperCase() + platform.slice(1)}
+              {platform.charAt(0).toUpperCase() + platform.slice(1)}
               </option>
             ))}
           </select>
@@ -226,9 +226,9 @@ const VideoStorytelling: React.FC = () => {
             onChange={(e) => handleInputChange('lighting', e.target.value)}
             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            {lightingStyles?.availableStyles?.map(style => (
+            {lightingStyles?.availableStyles?.map((style: string) => (
               <option key={style} value={style} className="capitalize">
-                {style.charAt(0).toUpperCase() + style.slice(1)}
+              {style.charAt(0).toUpperCase() + style.slice(1)}
               </option>
             ))}
           </select>
