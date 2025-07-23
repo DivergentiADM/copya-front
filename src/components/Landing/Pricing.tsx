@@ -4,51 +4,51 @@ import { Check, Star } from 'lucide-react';
 const plans = [
   {
     name: 'Básico',
-    price: '$29',
+    price: '$30',
     period: '/mes',
-    description: 'Perfecto para pequeñas empresas y emprendedores',
+    description: 'Perfecto para emprendedores y pequeños negocios',
     features: [
-      'Hasta 3 cuentas de redes sociales',
-      '50 publicaciones generadas por IA al mes',
-      'Programación básica',
-      'Analíticas estándar',
-      'Soporte por email'
+      '1 buyer persona personalizado',
+      '1 agente genérico + prueba especializado',
+      '1.000 créditos/mes (~330 ideas)',
+      '3 ideas + 3 imágenes por input',
+      '1 modelo IA a elegir',
+      '3 guiones storytelling',
+      'Soporte IA: 10 consultas/día'
     ],
     popular: false,
     color: 'from-gray-500 to-gray-600'
   },
   {
-    name: 'Profesional',
-    price: '$79',
+    name: 'Professional',
+    price: '$60',
     period: '/mes',
     description: 'Ideal para empresas en crecimiento y agencias',
     features: [
-      'Hasta 10 cuentas de redes sociales',
-      '200 publicaciones generadas por IA al mes',
-      'Programación avanzada',
-      'Analíticas detalladas',
-      'Soporte prioritario',
-      'Colaboración en equipo',
-      'Marca personalizada'
+      '3 buyer personas diferentes',
+      'Todos los agentes especializados',
+      '2.500 créditos/mes (~830 ideas)',
+      'Variaciones avanzadas por idea',
+      '2 modelos IA simultáneos',
+      '8 guiones storytelling',
+      'Soporte IA: 20 consultas/día'
     ],
     popular: true,
     color: 'from-purple-500 to-blue-500'
   },
   {
-    name: 'Empresarial',
-    price: '$199',
+    name: 'Enterprise',
+    price: '$99',
     period: '/mes',
     description: 'Para grandes organizaciones con necesidades avanzadas',
     features: [
-      'Cuentas de redes sociales ilimitadas',
-      'Publicaciones generadas por IA ilimitadas',
-      'Automatización avanzada',
-      'Analíticas personalizadas',
-      'Soporte telefónico 24/7',
-      'Características avanzadas de equipo',
-      'Solución de marca blanca',
-      'Acceso a API',
-      'Integraciones personalizadas'
+      '5 buyer personas segmentadas',
+      'Todos los agentes + CAG personalizado',
+      '5.000+ créditos/mes',
+      'Publicación diferenciada por red social',
+      'Todos los modelos IA disponibles',
+      '18 guiones storytelling',
+      'Soporte IA: 50 consultas/día'
     ],
     popular: false,
     color: 'from-emerald-500 to-teal-500'
@@ -99,12 +99,13 @@ export const Pricing: React.FC<PricingProps> = ({ onGetStarted }) => {
                   <span className="text-5xl font-bold text-gray-900">{plan.price}</span>
                   <span className="text-xl text-gray-500 ml-1">{plan.period}</span>
                 </div>
+                <p className="text-sm text-gray-500 mt-1">Dolares</p>
               </div>
 
               <ul className="space-y-4 mb-8">
                 {plan.features.map((feature, featureIndex) => (
-                  <li key={featureIndex} className="flex items-center space-x-3">
-                    <div className={`w-5 h-5 bg-gradient-to-r ${plan.color} rounded-full flex items-center justify-center flex-shrink-0`}>
+                  <li key={featureIndex} className="flex items-start space-x-3">
+                    <div className={`w-5 h-5 bg-gradient-to-r ${plan.color} rounded-full flex items-center justify-center flex-shrink-0 mt-1`}>
                       <Check className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-gray-700">{feature}</span>
@@ -130,11 +131,56 @@ export const Pricing: React.FC<PricingProps> = ({ onGetStarted }) => {
           <p className="text-gray-600 mb-4">
             Todos los planes incluyen una prueba gratuita de 14 días. No se requiere tarjeta de crédito.
           </p>
-          <div className="flex flex-wrap justify-center items-center space-x-8 text-sm text-gray-500">
-            <span>✓ Cancela en cualquier momento</span>
-            <span>✓ Sin tarifas de configuración</span>
-            <span>✓ Soporte 24/7</span>
-            <span>✓ Garantía de devolución</span>
+          <div className="flex flex-wrap justify-center gap-4 text-sm text-gray-500">
+            <span className="flex items-center">
+              <Check className="h-4 w-4 text-green-500 mr-1" /> Cancela en cualquier momento
+            </span>
+            <span className="flex items-center">
+              <Check className="h-4 w-4 text-green-500 mr-1" /> Sin tarifas de configuración
+            </span>
+            <span className="flex items-center">
+              <Check className="h-4 w-4 text-green-500 mr-1" /> Soporte 24/7
+            </span>
+            <span className="flex items-center">
+              <Check className="h-4 w-4 text-green-500 mr-1" /> Garantía de devolución
+            </span>
+          </div>
+          
+          {/* Nota adicional sobre moneda */}
+          <div className="mt-6 bg-indigo-50 rounded-lg py-3 px-4 inline-block">
+            <p className="text-indigo-700 font-medium">
+              💡 Todos los precios están expresados en dolares americanos (USD)
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-12 bg-white rounded-2xl p-6 shadow-md max-w-4xl mx-auto">
+          <h3 className="text-xl font-bold text-center mb-4">Todas las características incluidas en cada plan:</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div className="flex items-start">
+              <Check className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
+              <span>Personalización fundamental con tono de marca</span>
+            </div>
+            <div className="flex items-start">
+              <Check className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
+              <span>3 ideas únicas + 3 imágenes por input</span>
+            </div>
+            <div className="flex items-start">
+              <Check className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
+              <span>Vista previa formato 9:16 optimizado</span>
+            </div>
+            <div className="flex items-start">
+              <Check className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
+              <span>10 hashtags automáticos por publicación</span>
+            </div>
+            <div className="flex items-start">
+              <Check className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
+              <span>Función "Guardar Ideas" para biblioteca</span>
+            </div>
+            <div className="flex items-start">
+              <Check className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
+              <span>Integración con calendario</span>
+            </div>
           </div>
         </div>
       </div>
