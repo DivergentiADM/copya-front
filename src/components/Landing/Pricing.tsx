@@ -5,7 +5,7 @@ const plans = [
   {
     name: 'Básico',
     price: '$30',
-    period: '/mes',
+    period: 'USD/mes',
     description: 'Perfecto para emprendedores y pequeños negocios',
     features: [
       '1 buyer persona personalizado',
@@ -14,7 +14,8 @@ const plans = [
       '3 ideas + 3 imágenes por input',
       '1 modelo IA a elegir',
       '3 guiones storytelling',
-      'Soporte IA: 10 consultas/día'
+      'Soporte IA: 10 consultas/día',
+      'Webinar mensual'
     ],
     popular: false,
     color: 'from-gray-500 to-gray-600'
@@ -22,7 +23,7 @@ const plans = [
   {
     name: 'Professional',
     price: '$60',
-    period: '/mes',
+    period: 'USD/mes',
     description: 'Ideal para empresas en crecimiento y agencias',
     features: [
       '3 buyer personas diferentes',
@@ -31,7 +32,9 @@ const plans = [
       'Variaciones avanzadas por idea',
       '2 modelos IA simultáneos',
       '8 guiones storytelling',
-      'Soporte IA: 20 consultas/día'
+      'Soporte IA: 20 consultas/día',
+      'Webinars semanales + lives YouTube',
+      'Programación automática'
     ],
     popular: true,
     color: 'from-purple-500 to-blue-500'
@@ -39,7 +42,7 @@ const plans = [
   {
     name: 'Enterprise',
     price: '$99',
-    period: '/mes',
+    period: 'USD/mes',
     description: 'Para grandes organizaciones con necesidades avanzadas',
     features: [
       '5 buyer personas segmentadas',
@@ -48,7 +51,10 @@ const plans = [
       'Publicación diferenciada por red social',
       'Todos los modelos IA disponibles',
       '18 guiones storytelling',
-      'Soporte IA: 50 consultas/día'
+      'Soporte IA: 50 consultas/día',
+      'Onboarding 1:1 personalizado',
+      'Equipos ilimitados + roles',
+      'Reportes exportables por segmentos'
     ],
     popular: false,
     color: 'from-emerald-500 to-teal-500'
@@ -99,7 +105,7 @@ export const Pricing: React.FC<PricingProps> = ({ onGetStarted }) => {
                   <span className="text-5xl font-bold text-gray-900">{plan.price}</span>
                   <span className="text-xl text-gray-500 ml-1">{plan.period}</span>
                 </div>
-                <p className="text-sm text-gray-500 mt-1">Dolares</p>
+                <p className="text-sm text-gray-500 mt-1">Facturación mensual en dólares</p>
               </div>
 
               <ul className="space-y-4 mb-8">
@@ -149,13 +155,13 @@ export const Pricing: React.FC<PricingProps> = ({ onGetStarted }) => {
           {/* Nota adicional sobre moneda */}
           <div className="mt-6 bg-indigo-50 rounded-lg py-3 px-4 inline-block">
             <p className="text-indigo-700 font-medium">
-              💡 Todos los precios están expresados en dolares americanos (USD)
+              💡 Todos los precios están expresados en dólares americanos (USD)
             </p>
           </div>
         </div>
 
         <div className="mt-12 bg-white rounded-2xl p-6 shadow-md max-w-4xl mx-auto">
-          <h3 className="text-xl font-bold text-center mb-4">Todas las características incluidas en cada plan:</h3>
+          <h3 className="text-xl font-bold text-center mb-4">Funcionalidades base incluidas en todos los planes:</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div className="flex items-start">
               <Check className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
@@ -180,6 +186,14 @@ export const Pricing: React.FC<PricingProps> = ({ onGetStarted }) => {
             <div className="flex items-start">
               <Check className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
               <span>Integración con calendario</span>
+            </div>
+            <div className="flex items-start">
+              <Check className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
+              <span>7 días gratis sin tarjeta de crédito</span>
+            </div>
+            <div className="flex items-start">
+              <Check className="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
+              <span>Garantía de satisfacción 30 días</span>
             </div>
           </div>
         </div>
