@@ -1,148 +1,171 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useUserStore } from '../../stores/userStore';
-import { Mail, Lock, User, Eye, EyeOff } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { toast } from 'sonner'; // Reemplazamos useToast con sonner
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useAuthStore } from '@/stores/authStore';
+import { useNavigate, Link } from 'react-router-dom'; // Agregamos Link
+import { Mail, Lock, User as UserIcon, Eye, EyeOff } from 'lucide-react';
 
-interface RegisterData {
-  name: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-}
+const schema = z.object({
+  name: z.string().min(2, { message: 'El nombre debe tener al menos 2 caracteres' }),
+  email: z.string().email({ message: 'Dirección de email inválida' }),
+  password: z.string().min(6, { message: 'La contraseña debe tener al menos 6 caracteres' }),
+  confirmPassword: z.string().min(6, { message: 'La contraseña debe tener al menos 6 caracteres' }),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Las contraseñas no coinciden",
+  path: ["confirmPassword"],
+});
+
+type RegisterData = z.infer<typeof schema>;
 
 export const RegisterForm: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
-  
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<RegisterData>();
-  const { register: registerUser, signInWithGoogle } = useUserStore();
+  const { register: registerUser, signInWithGoogle, loading: isLoading } = useAuthStore();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterData>({
+    resolver: zodResolver(schema),
+  });
 
   const handleGoogleSignIn = async () => {
     try {
-      setIsLoading(true);
-      setError(null);
+      const loadingToastId = toast.loading('Iniciando con Google...', {
+        description: 'Serás redirigido a Google'
+      });
+      
       await signInWithGoogle();
-      navigate('/onboarding'); // Redirigir al onboarding después de registro exitoso
+      
+      toast.dismiss(loadingToastId);
+      toast.success('¡Registro con Google exitoso!', {
+        description: 'Redirigiendo al dashboard...',
+        duration: 2000,
+      });
+      
+      setTimeout(() => navigate('/dashboard'), 2000);
+      
     } catch (err: any) {
       console.error("Google sign-in error:", err);
-      setError(err.message || 'Error al registrarse con Google. Por favor intenta de nuevo.');
-    } finally {
-      setIsLoading(false);
+      
+      // Parsear el mensaje de error
+      const errorMessage = err?.message || 
+                         err?.response?.data?.message || 
+                         'Error al registrarse con Google. Por favor intenta de nuevo.';
+      
+      toast.error('Error en registro con Google', {
+        description: errorMessage,
+        duration: 5000,
+      });
     }
   };
 
   const onSubmit = async (data: RegisterData) => {
-    if (data.password !== data.confirmPassword) {
-      setError('Las contraseñas no coinciden');
-      return;
-    }
-    
     try {
-      setIsLoading(true);
-      setError(null);
-      
-      await registerUser({
-        name: data.name,
-        email: data.email,
-        password: data.password
+      const loadingToastId = toast.loading('Creando cuenta...', {
+        description: 'Esto tomará unos segundos'
       });
       
-      navigate('/onboarding'); // Redirigir al onboarding después de registro exitoso
-    } catch (err: any) {
-      console.error("Registration error:", err);
-      setError(err.message || 'Error al crear la cuenta. Por favor intenta de nuevo.');
-    } finally {
-      setIsLoading(false);
+      await registerUser({ 
+        name: data.name, 
+        email: data.email, 
+        password: data.password 
+      });
+      
+      toast.dismiss(loadingToastId);
+      toast.success('¡Registro exitoso!', {
+        description: 'Redirigiendo al dashboard...',
+        duration: 2000,
+      });
+      
+      setTimeout(() => navigate('/dashboard'), 2000);
+      
+    } catch (error: any) {
+      // Parsear el mensaje de error
+      const errorMessage = error?.message || 
+                         error?.response?.data?.message || 
+                         'Error al crear la cuenta. Por favor intenta de nuevo.';
+      
+      toast.error('Error en registro', {
+        description: errorMessage,
+        duration: 5000,
+      });
     }
   };
 
   return (
-    <div className="w-full max-w-md mx-auto animate-fade-in">
+    <div className="w-full mt-8 max-w-md mx-auto animate-fade-in">
+      <Link to="/" ><h2 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                  Volver al inicio
+                </h2>
+                </Link> 
       <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-white/20">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <img 
-              src='./logoblack.jpeg'
-              alt="ContentIA Logo"
-              className='h-14 w-14 rounded-xl object-cover'
-            />
-          </div>
+          {/* Enlace al inicio en el logo */}
+          <Link to="/" className="inline-block">
+            <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <img 
+                src='./logoblack.jpeg'
+                alt="ContentIA Logo"
+                className='h-14 w-14 rounded-xl object-cover'
+              />
+            </div>
+          </Link>
+          
           <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
             Crear Cuenta
           </h2>
-          <p className="text-gray-600 mt-2">Regístrate para comenzar a usar ContentIA</p>
+          <p className="text-gray-600 mt-2">Regístrate para comenzar a usar Copya</p>
         </div>
-
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-700 text-sm mb-6 animate-shake">
-            {error}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nombre Completo
-            </label>
+            <Label htmlFor="name">Nombre Completo</Label>
             <div className="relative">
-              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
+              <UserIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Input
+                id="name"
                 type="text"
-                {...register('name', { required: 'El nombre es requerido' })}
+                {...register('name')}
                 className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
                 placeholder="Ingresa tu nombre completo"
                 disabled={isLoading}
               />
             </div>
-            {errors.name && (
-              <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
-            )}
+            {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Dirección de Email
-            </label>
+            <Label htmlFor="email">Dirección de Email</Label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
+              <Input
+                id="email"
                 type="email"
-                {...register('email', { 
-                  required: 'El email es requerido',
-                  pattern: {
-                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                    message: "Dirección de email inválida"
-                  }
-                })}
+                {...register('email')}
                 className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
                 placeholder="Ingresa tu email"
                 disabled={isLoading}
               />
             </div>
-            {errors.email && (
-              <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
-            )}
+            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Contraseña
-            </label>
+            <Label htmlFor="password">Contraseña</Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
+              <Input
+                id="password"
                 type={showPassword ? 'text' : 'password'}
-                {...register('password', { 
-                  required: 'La contraseña es requerida',
-                  minLength: {
-                    value: 6,
-                    message: "La contraseña debe tener al menos 6 caracteres"
-                  }
-                })}
+                {...register('password')}
                 className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
                 placeholder="Crea una contraseña segura"
                 disabled={isLoading}
@@ -156,22 +179,17 @@ export const RegisterForm: React.FC = () => {
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
-            {errors.password && (
-              <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
-            )}
+            {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Confirmar Contraseña
-            </label>
+            <Label htmlFor="confirmPassword">Confirmar Contraseña</Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
+              <Input
+                id="confirmPassword"
                 type={showConfirmPassword ? 'text' : 'password'}
-                {...register('confirmPassword', { 
-                  required: 'Por favor confirma tu contraseña'
-                })}
+                {...register('confirmPassword')}
                 className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
                 placeholder="Confirma tu contraseña"
                 disabled={isLoading}
@@ -185,24 +203,22 @@ export const RegisterForm: React.FC = () => {
                 {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
-            {errors.confirmPassword && (
-              <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>
-            )}
+            {errors.confirmPassword && <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>}
           </div>
 
-          <button
+          <Button
             type="submit"
             disabled={isLoading}
             className="w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white py-3 rounded-lg font-medium hover:from-purple-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex justify-center items-center"
           >
-            {isLoading ? (
+            {isLoading && (
               <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-            ) : null}
+            )}
             {isLoading ? 'Creando cuenta...' : 'Crear cuenta'}
-          </button>
+          </Button>
         </form>
 
         <div className="relative my-6">

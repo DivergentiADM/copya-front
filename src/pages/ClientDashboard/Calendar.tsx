@@ -1,7 +1,7 @@
 import React from 'react';
 import { ContentCalendar } from '../../components/ClientDashboard/ContentCalendar';
 
-export const CalendarDashboard: React.FC = () => {
+ const CalendarDashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -20,3 +20,5 @@ export const CalendarDashboard: React.FC = () => {
     </div>
   );
 };
+
+export default CalendarDashboard;

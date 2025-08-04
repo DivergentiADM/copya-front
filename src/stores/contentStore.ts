@@ -1,99 +1,109 @@
 import { create } from 'zustand';
-import { ContentIdea, ScheduledPost } from '../types';
-import { contentAPI } from '../services/api';
+import { ContentIdea } from '../types/content';
+import {
+  getIdeas,
+  updateContentIdea,
+  deleteContentIdea, // ✅ faltaba
+  duplicateContentIdea, // ✅ faltaba
+  generateIdeas
+} from '../services/contentApi';
 
-interface ContentState {
+
+interface ContentStore {
   ideas: ContentIdea[];
-  scheduledPosts: ScheduledPost[];
   loading: boolean;
-  error: string | null;
-  generateIdeas: () => Promise<void>;
-  fetchIdeas: () => Promise<void>;
-  selectIdea: (id: string) => void;
-  publishNow: (id: string, platforms: string[]) => Promise<void>;
-  schedulePost: (id: string, date: Date, platforms: string[]) => Promise<void>;
-  fetchScheduledPosts: () => Promise<void>;
-  clearError: () => void;
+  pagination: {
+    currentPage: number;
+    totalPages: number;
+    totalCount: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  };
+  fetchIdeas: (params?: {
+    page?: number;
+    limit?: number;
+    searchTerm?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => Promise<void>;
+  addIdea: (topic: string,proveedor: string) => Promise<void>;
+  updateIdea: (id: string, updates: Partial<ContentIdea>) => Promise<void>;
+  deleteIdea: (id: string) => Promise<void>;
+  duplicateIdea: (id: string) => Promise<void>; // ✅ faltaba
 }
 
-
-export const useContentStore = create<ContentState>((set, get) => ({
+export const useContentStore = create<ContentStore>((set, get) => ({
   ideas: [],
-  scheduledPosts: [],
   loading: false,
-  error: null,
+  pagination: {
+    currentPage: 1,
+    totalPages: 1,
+    totalCount: 0,
+    hasNextPage: false,
+    hasPrevPage: false,
+  },
 
-  generateIdeas: async () => {
-    set({ loading: true, error: null });
+  fetchIdeas: async (params) => {
+    set({ loading: true });
     try {
-      const response = await contentAPI.generateIdeas('');
-      set({ ideas: response.ideas, loading: false });
+      const response = await getIdeas(params);
+      set({
+        ideas: response.ideas,
+        pagination: {
+          currentPage: response.currentPage,
+          totalPages: response.totalPages,
+          totalCount: response.totalCount,
+          hasNextPage: response.hasNextPage,
+          hasPrevPage: response.hasPrevPage,
+        },
+      });
     } catch (error) {
-      set({ error: 'Failed to generate content ideas', loading: false });
-    }
-  },
-
-  fetchIdeas: async () => {
-    set({ loading: true, error: null });
-    try {
-      const response = await contentAPI.getIdeas();
-      set({ ideas: response.ideas, loading: false });
-    } catch (error) {
-      set({ error: 'Failed to fetch content ideas', loading: false });
-    }
-  },
-
-  selectIdea: (id) => {
-    const currentIdeas = get().ideas;
-    const updatedIdeas = currentIdeas.map(idea => 
-      idea._id === id ? { ...idea, isUsed: true } : idea
-    );
-    set({ ideas: updatedIdeas });
-  },
-
-  fetchScheduledPosts: async () => {
-    set({ loading: true, error: null });
-    try {
-      const response = await contentAPI.getScheduledPosts();
-      set({ scheduledPosts: response.posts, loading: false });
-    } catch (error) {
-      set({ error: 'Failed to fetch scheduled posts', loading: false });
-    }
-  },
-
-  publishNow: async (id, platforms) => {
-    set({ loading: true, error: null });
-    try {
-      await contentAPI.publishNow(id, platforms);
-      
-      // Refresh data after publishing
-      await get().fetchIdeas();
-      await get().fetchScheduledPosts();
+      console.error('Error fetching content ideas:', error);
+    } finally {
       set({ loading: false });
-      
-      // Mark idea as used
-      get().selectIdea(id);
-    } catch (error) {
-      set({ error: 'Failed to publish content', loading: false });
     }
   },
 
-  schedulePost: async (id, date, platforms) => {
-    set({ loading: true, error: null });
+  addIdea: async (topic,provedor) => {
     try {
-      await contentAPI.schedulePost(id, date, platforms);
+      const response = await generateIdeas(topic,provedor);
+      console.log(response);
       
-      // Refresh data after scheduling
-      await get().fetchIdeas();
-      await get().fetchScheduledPosts();
-      set({ loading: false });
-      
-      // Mark idea as used
-      get().selectIdea(id);
     } catch (error) {
-      set({ error: 'Failed to schedule post', loading: false });
+      console.error('Error creating idea:', error);
     }
   },
 
-  clearError: () => set({ error: null })
+  updateIdea: async (id, updates) => {
+    try {
+      const updatedIdea = await updateContentIdea(id, updates);
+      set((state) => ({
+        ideas: state.ideas.map((idea) =>
+          idea._id === id ? updatedIdea : idea
+        ),
+      }));
+    } catch (error) {
+      console.error('Error updating idea:', error);
+    }
+  },
+
+  deleteIdea: async (id) => {
+    try {
+      await deleteContentIdea(id);
+      set((state) => ({
+        ideas: state.ideas.filter((idea) => idea._id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting idea:', error);
+    }
+  },
+
+  duplicateIdea: async (id) => {
+    try {
+      await duplicateContentIdea(id);
+      await get().fetchIdeas(); // ✅ falta el await
+    } catch (error) {
+      console.error('Error duplicating idea:', error);
+    }
+  },
 }));

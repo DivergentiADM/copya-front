@@ -6,6 +6,7 @@ import { Features } from '../components/Landing/Features';
 import { Pricing } from '../components/Landing/Pricing';
 import { Testimonials } from '../components/Landing/Testimonials';
 import { Footer } from '../components/Landing/Footer';
+import ClearUser from '@/components/ClearUser';
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -14,13 +15,11 @@ export const LandingPage: React.FC = () => {
     navigate('/register');
   };
 
-  const handleLogin = () => {
-    navigate('/login');
-  };
-
   return (
     <div className="min-h-screen">
-      <LandingNavbar onLogin={handleLogin} />
+   
+      <LandingNavbar  />
+      <ClearUser/>
       
       <main>
         <Hero onGetStarted={handleGetStarted} />

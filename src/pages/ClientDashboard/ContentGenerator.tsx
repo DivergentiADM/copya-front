@@ -1,133 +1,106 @@
-import React, {  useState } from 'react';
-import { Sparkles, RefreshCw, ImagePlus, Smartphone, Check, Copy, Download, LogIn } from 'lucide-react';
-import { contentAPI } from '../../services/api';
+import React, { useState, useEffect } from 'react';
+import { Sparkles,  ImagePlus, Smartphone, Copy, Download } from 'lucide-react';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
+import { toast } from 'react-toastify';
 import { useUserStore } from '../../stores/userStore';
 import { useAgentStore } from '../../stores/agentStore';
 import AgentSelection from '../../components/ClientDashboard/AgentSelection';
-import { log } from 'console';
-
-
-interface GeneratedIdea {
-  _id: string;
-  title: string;
-  content: string;
-  hashtags: string[];
-  imageUrl?: string;
-  isGeneratingImage?: boolean;
-}
+import { ContentIdea } from '../../types/content';
+import { generateIdeas, generateIdeaImage } from '../../services/contentApi';
+import { IdeaCard } from '@/components/ClientDashboard/IdeaCard';
 
 export const ContentGenerator: React.FC = () => {
   const user = useUserStore((state) => state.user);
   const { selectedAgent } = useAgentStore();
-  const [ideas, setIdeas] = useState<GeneratedIdea[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [regenerating, setRegenerating] = useState<boolean>(false);
-  const [topic, setTopic] = useState<string>('');
-  const [topicError, setTopicError] = useState<string>('');
-  const [selectedIdea, setSelectedIdea] = useState<GeneratedIdea | null>(null);
+  
+  // Estados locales para manejar las ideas y loading
+  const [ideas, setIdeas] = useState<ContentIdea[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [selectedIdea, setSelectedIdea] = useState<ContentIdea | null>(null);
   const [imageLoading, setImageLoading] = useState<{ [key: string]: boolean }>({});
   const [copied, setCopied] = useState<boolean>(false);
   const [downloadingImage, setDownloadingImage] = useState<boolean>(false);
   const [showAgentSelection, setShowAgentSelection] = useState<boolean>(false);
+  const [isGenerating, setIsGenerating] = useState(false);
 
-  const validateTopic = () => {
-    if (!topic.trim()) {
-      setTopicError('Por favor, ingresa un tema.');
-      return false;
+  // Formik configuration
+  const formik = useFormik({
+    initialValues: {
+      topic: '',
+      provider: 'openai',
+    },
+    validationSchema: Yup.object({
+      topic: Yup.string()
+        .required('Por favor, ingresa un tema.')
+        .min(3, 'El tema debe tener al menos 3 caracteres'),
+    }),
+    onSubmit: async (values) => {
+      await handleGenerate(false, values);
+    },
+  });
+
+  useEffect(() => {
+    if (ideas.length > 0 && !selectedIdea) {
+      setSelectedIdea(ideas[0]);
     }
-    setTopicError('');
-    return true;
-  };
+  }, [ideas, selectedIdea]);
 
-  const handleGenerate = async () => {
-    if (!validateTopic()) return;
-    
+  const handleGenerate = async (isRegenerating: boolean, values: { topic: string; provider: string }) => {
+    setIsGenerating(true);
     setLoading(true);
+    
+    if (!isRegenerating) {
+      setIdeas([]);
+      setSelectedIdea(null);
+    }
+
     try {
-      const response = await contentAPI.generateIdeas(topic.trim());
-      console.log('API Response:', response);
-      const ideasArray = response.data?.ideas || [];
-     // 2. El resto de tu lógica de mapeo ya es excelente y no necesita cambios.
-      interface IdeaMedia {
-        type: string;
-        url: string;
-      }
-
-      interface RawIdea {
-        _id?: string;
-        id?: string;
-        title?: string;
-        content?: string;
-        text?: string;
-        hashtags?: string[];
-        media?: IdeaMedia[];
-      }
-
-      const processedIdeas: GeneratedIdea[] = ideasArray.map((idea: RawIdea, index: number): GeneratedIdea => ({
-        _id: idea._id || idea.id || `idea-${Date.now()}-${index}`,
-        title: idea.title || `Idea de Contenido ${index + 1}`,
-        content: idea.content || idea.text || '',
-        hashtags: idea.hashtags || [],
-        imageUrl: idea.media?.find((m: IdeaMedia) => m.type === 'image')?.url || ''
-      }));
-      console.log('Generated Ideas:', processedIdeas  );
+      // Llamada directa a la API
+      const ideasArray = await generateIdeas(values.topic.trim(), values.provider);
       
-      setIdeas(processedIdeas);
-      if (processedIdeas.length > 0) {
-        setSelectedIdea(processedIdeas[0]);
+      if (isRegenerating) {
+        // Agregar nuevas ideas a las existentes
+        setIdeas(prev => [...prev, ...ideasArray]);
+      } else {
+        // Reemplazar completamente las ideas
+        setIdeas(ideasArray);
       }
-    } catch (err) {
+
+      toast.success(isRegenerating 
+        ? '¡Ideas regeneradas con éxito!' 
+        : '¡Ideas generadas con éxito!');
+      
+    } catch (err: any) {
       console.error('Error generating ideas:', err);
-      setTopicError('Error al generar ideas. Intenta nuevamente.');
+      
+      // Manejar errores de la API
+      const errorMessage = err.response?.data?.message 
+        || 'Error al generar ideas. Intenta nuevamente.';
+      
+      toast.error(errorMessage);
     } finally {
+      setIsGenerating(false);
       setLoading(false);
     }
   };
 
-  const handleRegenerateAll = async () => {
-    if (!validateTopic()) return;
-    
-    setRegenerating(true);
-    try {
-      const response = await contentAPI.generateIdeas(topic.trim());
-      const processedIdeas = (Array.isArray(response) ? response : response.ideas || []).map((idea: any, index: number) => ({
-        _id: idea._id || idea.id || `idea-${Date.now()}-${index}`,
-        title: idea.title || `Idea de Contenido ${index + 1}`,
-        content: idea.content || idea.text || '',
-        hashtags: idea.hashtags || [],
-        imageUrl: idea.media?.find((m: any) => m.type === 'image')?.url || ''
-      }));
-      setIdeas(processedIdeas);
-      if (processedIdeas.length > 0) {
-        setSelectedIdea(processedIdeas[0]);
-      }
-    } catch (err) {
-      console.error('Error regenerating ideas:', err);
-      setTopicError('Error al regenerar ideas. Intenta nuevamente.');
-    } finally {
-      setRegenerating(false);
-    }
-  };
+
 
   const handleGenerateImage = async (ideaId: string) => {
     setImageLoading(prev => ({ ...prev, [ideaId]: true }));
     try {
-      const response = await contentAPI.generateImage(ideaId);
-      console.log(response);
+      // Llamada directa a la API para generar imagen
+      const { url } = await generateIdeaImage(ideaId);
       
-      const imageUrl = response.data.idea?.media?.find((m: any) => m.type === 'image')?.url || '';
-      
-      setIdeas(prev => prev.map(idea => 
-        idea._id === ideaId 
-          ? { ...idea, imageUrl }
-          : idea
-      ));
-      
-      if (selectedIdea && selectedIdea._id === ideaId) {
-        setSelectedIdea(prev => prev ? { ...prev, imageUrl } : null);
-      }
-    } catch (err) {
+   
+
+      toast.success('Imagen generada con éxito!');
+    } catch (err: any) {
       console.error('Error generating image:', err);
+      const errorMessage = err.response?.data?.message 
+        || 'Error al generar la imagen. Intenta nuevamente.';
+      toast.error(errorMessage);
     } finally {
       setImageLoading(prev => ({ ...prev, [ideaId]: false }));
     }
@@ -136,6 +109,7 @@ export const ContentGenerator: React.FC = () => {
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     setCopied(true);
+    toast.success('Texto copiado al portapapeles!');
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -145,11 +119,9 @@ export const ContentGenerator: React.FC = () => {
     setDownloadingImage(true);
     
     try {
-      // Create a safe filename from the idea title
       const safeTitle = ideaTitle ? ideaTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase() : 'content';
       const filename = `${safeTitle}-${Date.now()}.jpg`;
       
-      // First, try direct fetch (works for same-origin or CORS-enabled images)
       let response;
       try {
         response = await fetch(imageUrl, {
@@ -160,7 +132,6 @@ export const ContentGenerator: React.FC = () => {
         console.log('Direct fetch failed, trying with proxy...');
       }
       
-      // If direct fetch fails, try proxy
       if (!response || !response.ok) {
         const proxyServices = [
           `https://api.allorigins.win/raw?url=${encodeURIComponent(imageUrl)}`,
@@ -185,7 +156,6 @@ export const ContentGenerator: React.FC = () => {
       
       const blob = await response.blob();
       
-      // Verify it's actually an image
       if (!blob.type.startsWith('image/')) {
         throw new Error('Downloaded file is not an image');
       }
@@ -200,10 +170,10 @@ export const ContentGenerator: React.FC = () => {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
       
+      toast.success('Imagen descargada con éxito!');
     } catch (err) {
       console.error('Error downloading image:', err);
       
-      // Enhanced fallback: show user-friendly error and provide options
       const userConfirmed = window.confirm(
         'No se pudo descargar la imagen automáticamente. Esto puede deberse a restricciones de seguridad.\n\n' +
         '¿Quieres abrirla en una nueva pestaña para descargarla manualmente?'
@@ -217,10 +187,9 @@ export const ContentGenerator: React.FC = () => {
     }
   };
 
-  const formatInstagramPost = (idea: GeneratedIdea) => {
+  const formatInstagramPost = (idea: ContentIdea) => {
     return `${idea.content}\n\n${idea.hashtags.map(tag => `#${tag}`).join(' ')}`;
   };
-  
 
   return (
     <div className="space-y-6">
@@ -229,53 +198,77 @@ export const ContentGenerator: React.FC = () => {
         <p className="text-gray-600 mt-1">Genera ideas de contenido para Instagram con IA</p>
       </div>
 
-      {/* Topic Input */}
-      <div className="bg-white p-6 rounded-xl shadow-md">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">Tema para el Contenido</h2>
-        <div className="space-y-3">
-          <textarea
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            placeholder="Describe el tema para tus publicaciones de Instagram..."
-            className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 min-h-[100px]"
-            disabled={loading || regenerating}
-          />
-          
-          {topicError && (
-            <p className="text-red-500 text-sm mt-1">{topicError}</p>
-          )}
-          
-          <p className="text-sm text-gray-500">
-            Ejemplo: "Consejos de marketing digital para pequeñas empresas", 
-            "Tendencias de moda verano 2024", etc.
-          </p>
-          
-          <div className="flex gap-3">
-            <button
-              onClick={handleGenerate}
-              disabled={loading || regenerating || !topic.trim()}
-              className="flex items-center space-x-2 bg-gradient-to-r from-purple-500 to-blue-500 text-white px-6 py-3 rounded-lg font-medium hover:from-purple-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 disabled:opacity-50"
-            >
-              <Sparkles className={`h-5 w-5 ${loading ? 'animate-spin' : ''}`} />
-              <span>{loading ? 'Generando...' : 'Generar Ideas'}</span>
-            </button>
+      {/* Formik Form */}
+      <form onSubmit={formik.handleSubmit}>
+        <div className="bg-white p-6 rounded-xl shadow-md">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">Tema para el Contenido</h2>
+          <div className="space-y-3">
+            <textarea
+              id="topic"
+              name="topic"
+              value={formik.values.topic}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              placeholder="Describe el tema para tus publicaciones de Instagram..."
+              className={`w-full h-auto p-4 border ${
+                formik.touched.topic && formik.errors.topic 
+                  ? 'border-red-500' 
+                  : 'border-gray-300'
+              } rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 min-h-[100px]`}
+              disabled={loading || isGenerating}
+            />
             
-            {ideas.length > 0 && (
-              <button
-                onClick={handleRegenerateAll}
-                disabled={regenerating || !topic.trim()}
-                className="flex items-center space-x-2 bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-3 rounded-lg font-medium hover:from-orange-600 hover:to-red-600 transition-all duration-200 transform hover:scale-105 disabled:opacity-50"
-              >
-                <RefreshCw className={`h-5 w-5 ${regenerating ? 'animate-spin' : ''}`} />
-                <span>{regenerating ? 'Regenerando...' : 'Regenerar Todas'}</span>
-              </button>
+            {formik.touched.topic && formik.errors.topic && (
+              <div className="text-red-500 text-sm mt-1">
+                {formik.errors.topic}
+              </div>
             )}
+            
+            {/* Provider Selector */}
+            <div className="flex flex-col gap-1">
+              <label htmlFor="provider" className="text-sm font-medium text-gray-700">
+                Proveedor de IA
+              </label>
+              <select
+                id="provider"
+                name="provider"
+                value={formik.values.provider}
+                onChange={formik.handleChange}
+                className="w-full max-w-xs p-2.5 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                disabled={isGenerating}
+              >
+                <option value="openai">OpenAI (GPT)</option>
+                <option value="claude">Claude (Anthropic)</option>
+                <option value="gemini">Gemini (Google)</option>
+              </select>
+              <p className="text-xs text-gray-500">
+                Selecciona el modelo de IA que prefieras
+              </p>
+            </div>
+            
+            <p className="text-sm text-gray-500">
+              Ejemplo: "Consejos de marketing digital para pequeñas empresas", 
+              "Tendencias de moda verano 2024", etc.
+            </p>
+            
+            <div className="flex gap-3">
+              <button
+                type="submit"
+                disabled={isGenerating || !formik.values.topic.trim()}
+                className="flex items-center space-x-2 bg-gradient-to-r from-purple-500 to-blue-500 text-white px-6 py-3 rounded-lg font-medium hover:from-purple-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 disabled:opacity-50"
+              >
+                <Sparkles className={`h-5 w-5 ${isGenerating ? 'animate-spin' : ''}`} />
+                <span>{isGenerating ? 'Generando...' : 'Generar Ideas'}</span>
+              </button>
+              
+            
+            </div>
           </div>
         </div>
-      </div>
+      </form>
 
       {/* Loading State */}
-      {(loading || regenerating) && (
+      {(loading || isGenerating) && (
         <div className="text-center py-12">
           <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
             <Sparkles className="h-8 w-8 text-white animate-spin" />
@@ -288,59 +281,23 @@ export const ContentGenerator: React.FC = () => {
       )}
 
       {/* Main Content Layout */}
-      {!loading && !regenerating && ideas.length > 0 && (
+      {!loading && !isGenerating && ideas.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Left Panel - Ideas */}
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-gray-900">Ideas Generadas</h3>
             <div className="space-y-4">
-              {ideas.map((idea, index) => (
-                <div
+              {ideas.map((idea) => (
+                <IdeaCard
                   key={idea._id}
-                  className={`bg-white p-4 rounded-xl shadow-md border-2 cursor-pointer transition-all ${
-                    selectedIdea?._id === idea._id 
-                      ? 'border-purple-500 shadow-lg' 
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
-                  onClick={() => setSelectedIdea(idea)}
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center space-x-2">
-                      <span className="bg-purple-100 text-purple-800 text-xs font-bold px-2 py-1 rounded-full">
-                        #{index + 1}
-                      </span>
-                      <h4 className="font-semibold text-gray-900 text-sm">{idea.title}</h4>
-                    </div>
-                    {selectedIdea?._id === idea._id && (
-                      <Check className="w-5 h-5 text-purple-500" />
-                    )}
-                  </div>
-                  
-                  <p className="text-sm text-gray-600 mb-3 line-clamp-3">{idea.content}</p>
-                  
-                  <div className="flex items-center space-x-2">
-                    <span className="text-xs text-gray-500">
-                      {idea.hashtags.length} hashtags
-                    </span>
-                    {idea.imageUrl && (
-                      <span className="text-xs text-green-600 font-medium">✓ Imagen generada</span>
-                    )}
-                  </div>
-                  
-                  <div className="mt-3 flex gap-2">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleGenerateImage(idea._id);
-                      }}
-                      disabled={imageLoading[idea._id]}
-                      className="flex items-center space-x-1 text-xs bg-purple-100 text-purple-700 px-3 py-1.5 rounded-full hover:bg-purple-200 transition-colors disabled:opacity-50"
-                    >
-                      <ImagePlus className="w-3 h-3" />
-                      <span>{imageLoading[idea._id] ? 'Generando...' : 'Crear imagen'}</span>
-                    </button>
-                  </div>
-                </div>
+                  idea={idea}
+                  isSelected={selectedIdea?._id === idea._id}
+                  isGeneratingImage={imageLoading[idea._id]}
+                  onSelect={() => setSelectedIdea(idea)}
+                  onGenerateImage={() => handleGenerateImage(idea._id)}
+                  onPublishNow={() => console.log('Publicar ahora')}
+                  onSchedule={() => console.log('Programar')}
+                />
               ))}
             </div>
           </div>
@@ -365,9 +322,9 @@ export const ContentGenerator: React.FC = () => {
 
                   {/* Image Section */}
                   <div className="aspect-square bg-gray-100 flex items-center justify-center">
-                    {selectedIdea?.imageUrl ? (
+                    {selectedIdea?.media && selectedIdea.media.length > 0 ? (
                       <img 
-                        src={selectedIdea.imageUrl} 
+                        src={selectedIdea.media.find(m => m.type === 'image')?.url}
                         alt="Generated content" 
                         className="w-full h-full object-cover"
                       />
@@ -421,17 +378,14 @@ export const ContentGenerator: React.FC = () => {
                 </div>
                 
                 <div className="grid grid-cols-2 gap-2">
-                  <button className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-600 transition-colors">
-                    Guardar Idea
-                  </button>
                   <button className="bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-600 transition-colors">
                     Programar
                   </button>
                 </div>
                 
-                {selectedIdea.imageUrl && (
+                {selectedIdea.media && selectedIdea.media.find(m => m.type === 'image')?.url && (
                   <button
-                    onClick={() => handleDownloadImage(selectedIdea.imageUrl, selectedIdea.title)}
+                    onClick={() => handleDownloadImage(selectedIdea.media.find(m => m.type === 'image')?.url, selectedIdea.title)}
                     disabled={downloadingImage}
                     className="w-full flex items-center justify-center space-x-2 bg-purple-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -446,7 +400,7 @@ export const ContentGenerator: React.FC = () => {
       )}
 
       {/* Empty State */}
-      {!loading && !regenerating && ideas.length === 0 && (
+      {!loading && !isGenerating && ideas.length === 0 && (
         <div className="text-center py-12">
           <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <Sparkles className="h-12 w-12 text-gray-400" />
@@ -458,26 +412,27 @@ export const ContentGenerator: React.FC = () => {
           
         </div>
       )}
-    {/* Agent Selection */}
-    <div className="bg-white p-6 rounded-xl shadow-md">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-gray-900 mb-1">Agente de Contenido</h2>
-          <p className="text-sm text-gray-600">
-            {selectedAgent 
-              ? `Usando: ${selectedAgent.name} (${selectedAgent.personality})`
-              : 'Selecciona un agente para personalizar tu contenido'
-            }
-          </p>
+    
+      {/* Agent Selection */}
+      <div className="bg-white p-6 rounded-xl shadow-md">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-gray-900 mb-1">Agente de Contenido</h2>
+            <p className="text-sm text-gray-600">
+              {selectedAgent 
+                ? `Usando: ${selectedAgent.name} (${selectedAgent.personality})`
+                : 'Selecciona un agente para personalizar tu contenido'
+              }
+            </p>
+          </div>
+          <button
+            onClick={() => setShowAgentSelection(true)}
+            className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-600 transition-colors"
+          >
+            {selectedAgent ? 'Cambiar Agente' : 'Seleccionar Agente'}
+          </button>
         </div>
-        <button
-          onClick={() => setShowAgentSelection(true)}
-          className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-600 transition-colors"
-        >
-          {selectedAgent ? 'Cambiar Agente' : 'Seleccionar Agente'}
-        </button>
       </div>
-    </div>
 
       {/* Agent Selection Modal */}
       {showAgentSelection && (

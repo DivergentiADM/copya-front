@@ -11,9 +11,6 @@ import {
   Star,
   Sparkles,
   Clock,
-  Image,
-  MessageSquare,
-  Target,
   Video
 } from 'lucide-react';
 import { useAgentStore } from '../../stores/agentStore';
@@ -44,31 +41,32 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
       title: 'Principal',
       items: [
         { path: '/dashboard', icon: Home, label: 'Dashboard', badge: null },
-        { path: '/imagen-generator', icon: Sparkles, label: 'Generador de imagenes con IA', badge: 'Nuevo' },
+        { path: '/dashboard/imagen-generator', icon: Sparkles, label: 'Generador de imagenes con IA', badge: 'Nuevo' },
       ]
     },
     {
       title: 'Contenido',
       items: [
-        { path: '/mis-ideas', icon: Star, label: 'Mis Ideas', badge: null },
-        { path: '/content-generator', icon: FileText, label: 'Crear Contenido', badge: null },
-        { path: '/calendar', icon: Calendar, label: 'Calendario', badge: null },
-        { path: '/scheduled-posts', icon: Clock, label: 'Programados', badge: null },
-        { path: '/video-storytelling', icon: Video, label: 'Guiones Storytelling', badge: 'Beta' },
+        { path: '/dashboard/mis-ideas', icon: Star, label: 'Mis Ideas', badge: null },
+        { path: '/dashboard/content-generator', icon: FileText, label: 'Crear Contenido', badge: null },
+        { path: '/dashboard/calendar', icon: Calendar, label: 'Calendario', badge: null },
+        { path: '/dashboard/scheduled-posts', icon: Clock, label: 'Programados', badge: null },
+        { path: '/dashboard/video-storytelling', icon: Video, label: 'Guiones Storytelling', badge: 'Beta' },
+        { path: '/dashboard/mis-storytelling', icon: Video, label: 'Mis Guiones Storytelling', badge: 'Beta' },
       ]
     },
     {
       title: 'Redes Sociales',
       items: [
-        { path: '/social-accounts', icon: Share2, label: 'Mis Cuentas', badge: null },
-        { path: '/analytics', icon: BarChart2, label: 'Analíticas', badge: null },
+        { path: '/dashboard/social-accounts', icon: Share2, label: 'Mis Cuentas', badge: null },
+        { path: '/dashboard/analytics', icon: BarChart2, label: 'Analíticas', badge: null },
       ]
     },
     {
       title: 'Configuración',
       items: [
-        { path: '/profile', icon: User, label: 'Perfil', badge: null },
-        { path: '/settings', icon: Settings, label: 'Configuración', badge: null },
+        { path: '/dashboard/profile', icon: User, label: 'Perfil', badge: null },
+        { path: '/dashboard/settings', icon: Settings, label: 'Configuración', badge: null },
       ]
     }
   ];

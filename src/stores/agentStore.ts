@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { agentAPI } from '../services/api';
-import { Agent } from '../types';
+import { getAgents, updateAgent } from '../services/agentApi';
+import { Agent } from '../types/agent';
 
 interface AgentStore {
   agents: Agent[];
@@ -17,16 +17,8 @@ export const useAgentStore = create<AgentStore>((set) => ({
   fetchAgents: async () => {
     set({ loading: true });
     try {
-      const agentsData = await agentAPI.getAgents();
-      // Map backend data to frontend format
-      const mappedAgents = (agentsData.data || []).map((agent: any) => ({
-        id: agent._id,
-        name: agent.name,
-        description: agent.description || agent.promptInfo,
-        personality: agent.personality || agent.communicationStyle?.personality || 'Agente Virtual',
-        avatar: agent.avatar 
-      }));
-      set({ agents: mappedAgents });
+      const agents = await getAgents();
+      set({ agents });
     } catch (error) {
       console.error('Error fetching agents:', error);
     } finally {
@@ -36,10 +28,10 @@ export const useAgentStore = create<AgentStore>((set) => ({
   selectAgent: async (agentId: string) => {
     set({ loading: true });
     try {
-      await agentAPI.updateUserPreferences({ selectedAgent: agentId });
-      // Optimistically update the selected agent in the store
+      // This should be a call to update the user's selected agent
+      // For now, we'll just update the state
       set((state) => ({
-        selectedAgent: state.agents.find((agent) => agent.id === agentId) || null,
+        selectedAgent: state.agents.find((agent) => agent._id === agentId) || null,
       }));
     } catch (error) {
       console.error('Error selecting agent:', error);

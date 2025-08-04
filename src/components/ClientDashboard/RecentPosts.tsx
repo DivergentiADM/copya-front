@@ -1,20 +1,9 @@
 import React, { useEffect } from 'react';
 import { Clock, Instagram, Facebook, Linkedin, Heart, MessageCircle, Share2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { useContentStore } from '../../stores/contentStore';
+import { useScheduledPostStore } from '../../stores/scheduledPostStore';
+import { Post } from '../../types/post';
 
-interface Post {
-  id: string;
-  title: string;
-  platforms: string[];
-  publishedAt: Date;
-  engagement: {
-    likes: number;
-    comments: number;
-    shares: number;
-  };
-  status: 'published' | 'scheduled' | 'failed';
-}
 
 const getPlatformIcon = (platform: string) => {
   switch (platform) {
@@ -35,12 +24,11 @@ const getPlatformColor = (platform: string) => {
 };
 
 export const RecentPosts: React.FC = () => {
-  const { scheduledPosts, ideas, loading, fetchScheduledPosts, fetchIdeas } = useContentStore();
+  const { posts, loading, fetchScheduledPosts } = useScheduledPostStore();
 
   useEffect(() => {
     fetchScheduledPosts();
-    fetchIdeas();
-  }, [fetchScheduledPosts, fetchIdeas]);
+  }, [fetchScheduledPosts]);
 
   if (loading) {
     return (
@@ -60,17 +48,17 @@ export const RecentPosts: React.FC = () => {
     );
   }
 
-  const posts = scheduledPosts.map(post => ({
-    id: post.id,
-    title: post.contentId || 'Untitled Post',
-    platforms: post.platforms || [],
-    publishedAt: new Date(post.scheduledDate || Date.now()),
+  const recentPosts = posts.map((post: Post) => ({
+    id: post._id,
+    title: post.content?.text || 'Untitled Post',
+    platforms: post.platforms.map(p => p.platform),
+    publishedAt: new Date(post.scheduledDate),
     engagement: {
-      likes: 0,
-      comments: 0,
-      shares: 0
+      likes: 0, // Placeholder
+      comments: 0, // Placeholder
+      shares: 0 // Placeholder
     },
-    status: post.status as 'published' | 'scheduled' | 'failed'
+    status: post.status
   }));
 
   return (
@@ -83,7 +71,7 @@ export const RecentPosts: React.FC = () => {
       </div>
 
       <div className="space-y-4">
-        {posts.length === 0 ? (
+        {recentPosts.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-gray-500">No posts scheduled yet.</p>
             <button className="text-purple-600 hover:text-purple-700 font-medium text-sm mt-2">
@@ -91,7 +79,7 @@ export const RecentPosts: React.FC = () => {
             </button>
           </div>
         ) : (
-          posts.slice(0, 5).map((post) => (
+          recentPosts.slice(0, 5).map((post) => (
             <div key={post.id} className="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between">
                 <div className="flex-1">

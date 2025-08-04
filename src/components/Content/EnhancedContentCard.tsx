@@ -88,6 +88,13 @@ export const EnhancedContentCard: React.FC<EnhancedContentCardProps> = ({
             >
               <Edit3 size={16} />
             </button>
+            <button
+              onClick={() => onDuplicate(idea._id)}
+              className="p-2 text-gray-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+              title="Duplicar idea"
+            >
+              <Copy size={16} />
+            </button>
           </div>
         </div>
       </div>
@@ -115,16 +122,7 @@ export const EnhancedContentCard: React.FC<EnhancedContentCardProps> = ({
           >
             Plataformas
           </button>
-          <button
-            onClick={() => setActiveTab('metrics')}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === 'metrics'
-                ? 'border-purple-500 text-purple-600'
-                : 'border-transparent text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            Métricas
-          </button>
+         
         </div>
       </div>
 

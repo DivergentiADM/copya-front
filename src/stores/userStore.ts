@@ -1,136 +1,132 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { User, LoginCredentials, ProfileData } from '../types';
-import { authAPI } from '../services/api';
-import { 
-  getAuth, 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword, 
-  signOut,
-  GoogleAuthProvider,
-  signInWithPopup
-} from "firebase/auth";
+import { UserProfile } from '../types/user';
+import { userApi } from '../services/userApi';
+import { auth, googleProvider } from '../firebase';
+import { signInWithPopup } from 'firebase/auth';
+import { authAPI } from '../services/authApi';
+import { ApiResponse } from '@/types/api';
 
 interface UserState {
-  user: User | null;
+  user: UserProfile | null;
+  token: string | null;
   loading: boolean;
   error: string | null;
-  login: (credentials: LoginCredentials) => Promise<void>;
-  register: (userData: Partial<User>) => Promise<void>;
+  showWelcomeModal: boolean;
+  fetchUserProfile: () => Promise<void>;
+  updateProfile: (data: Partial<UserProfile>) => Promise<ApiResponse<UserProfile>>;
+  login: (credentials: { email: string; password: string }) => Promise<ApiResponse<{ user: UserProfile }>>;
+
+  clearError: () => void;
+  setToken: (token: string, expiresIn: string) => void;
   signInWithGoogle: () => Promise<void>;
   logout: () => void;
-  updateProfile: (data: ProfileData) => Promise<void>;
-  clearError: () => void;
+  setShowWelcomeModal: (show: boolean) => void;
 }
-
-const handleAuthSuccess = async (idToken: string, set: any, userData?: Partial<User>) => {
-  console.log('🔑 Firebase login with token:', idToken.substring(0, 20) + '...');
-  try {
-    const response = await authAPI.firebaseLogin(idToken, userData);
-    console.log('📥 Response from backend:', response);
-    console.log(response);
-    
-    const { user, token, needsProfileCompletion } = response;
-    
-    localStorage.setItem('token', token);
-    authAPI.setAuthToken(token);
-    console.log('✅ User logged in:', { ...user, needsProfileCompletion });
-    set({ user: { ...user, needsProfileCompletion, role: user.role || 'user' }, loading: false, error: null });
-  } catch (error) {
-    console.error('❌ Login error:', error);
-    throw error;
-  }
-};
-
-const handleAuthError = (error: any, set: any) => {
-  console.error("Authentication error:", error);
-  const errorMessage = error.response?.data?.message || error.message || 'An unknown error occurred';
-  set({ error: errorMessage, loading: false });
-};
 
 export const useUserStore = create<UserState>()(
   persist(
     (set, get) => ({
       user: null,
+      token: null,
       loading: false,
       error: null,
+      showWelcomeModal: false,
 
-      login: async (credentials) => {
+      fetchUserProfile: async () => {
         set({ loading: true, error: null });
         try {
-          const auth = getAuth();
-          const userCredential = await signInWithEmailAndPassword(auth, credentials.email, credentials.password);
-          const idToken = await userCredential.user.getIdToken();
-          await handleAuthSuccess(idToken, set);
-        } catch (error) {
-          handleAuthError(error, set);
+          const response = await userApi.getProfile();
+          if (response.success && response.data) {
+            set({ user: response.data.user, loading: false });
+          } else {
+            set({ loading: false, error: response.message });
+          }
+        } catch (error: any) {
+          const errorMessage = error.message || 'Error inesperado al cargar el perfil';
+          set({ error: errorMessage, loading: false });
         }
       },
 
-      register: async (userData) => {
+      updateProfile: async (data) => {
+          set({ loading: true, error: null });
+          try {
+            const response = await userApi.updateProfile(data);
+
+            if (response.success && response.data?.user) {
+              set({
+                user: response.data.user,
+                loading: false,
+                showWelcomeModal: data.needsProfileCompletion === false,
+              });
+            } else {
+              set({ error: response.message || 'Error inesperado', loading: false });
+            }
+
+            return {
+              success: response.success,
+              message: response.message,
+              data: response.data?.user,
+            }; // ✅ Aquí retornas el ApiResponse<User>
+
+          } catch (error: any) {
+            const errorMessage = error.message || 'Error de red';
+            set({ error: errorMessage, loading: false });
+            return {
+              success: false,
+              message: errorMessage,
+            };
+          }
+        },
+
+
+
+      login: async (credentials) => {
         set({ loading: true, error: null });
-        try {
-          const auth = getAuth();
-          const userCredential = await createUserWithEmailAndPassword(auth, userData.email!, userData.password!);
-          const idToken = await userCredential.user.getIdToken();
-          await handleAuthSuccess(idToken, set, userData);
-        } catch (error) {
-          handleAuthError(error, set);
+
+        const response = await userApi.login(credentials);
+
+        if (response.success && response.data?.user) {
+          set({ user: response.data.user, loading: false });
         }
+        else {
+          set({ loading: false, error: response.message });
+        }
+
+        return response;
+      },
+
+      clearError: () => set({ error: null }),
+
+      setToken: (token, expiresIn) => {
+        set({ token });
+        authAPI.setAuthToken(token);
       },
 
       signInWithGoogle: async () => {
         set({ loading: true, error: null });
         try {
-          const auth = getAuth();
-          const provider = new GoogleAuthProvider();
-          const userCredential = await signInWithPopup(auth, provider);
-          const idToken = await userCredential.user.getIdToken();
-          
-          const userDataFromGoogle: Partial<User> = {
-            name: userCredential.user.displayName || undefined,
-            email: userCredential.user.email || undefined,
-            profilePicture: userCredential.user.photoURL || undefined,
-            // You might want to add default businessInfo/preferences here if they are required for initial setup
-          };
-
-          await handleAuthSuccess(idToken, set, userDataFromGoogle);
-        } catch (error) {
-          handleAuthError(error, set);
+          const result = await signInWithPopup(auth, googleProvider);
+          const idToken = await result.user.getIdToken();
+          const response = await authAPI.firebaseLogin(idToken);
+          get().setToken(response.token, response.expiresIn);
+          set({ user: response.user, loading: false });
+        } catch (error: any) {
+          const errorMessage = error.message || 'Error al iniciar sesión con Google';
+          set({ error: errorMessage, loading: false });
         }
       },
 
-      logout: async () => {
-        set({ loading: true });
-        try {
-          const auth = getAuth();
-          await signOut(auth);
-        } catch (error) {
-          console.error("Error signing out from Firebase:", error);
-        } finally {
-          localStorage.removeItem('token');
-          set({ user: null, error: null, loading: false });
-        }
+      logout: () => {
+        set({ user: null, token: null });
+        authAPI.removeAuthToken();
       },
 
-      updateProfile: async (data) => {
-        set({ loading: true, error: null });
-        try {
-          if (!get().user?.id) {
-            throw new Error("User ID not available for profile update.");
-          }
-          const response = await authAPI.updateProfile(get().user.id, data);
-          set({ user: response.data.user, loading: false });
-        } catch (error) {
-          handleAuthError(error, set);
-        }
-      },
-
-      clearError: () => set({ error: null })
+      setShowWelcomeModal: (show) => set({ showWelcomeModal: show }),
     }),
     {
       name: 'user-storage',
-      partialize: (state) => ({ user: state.user })
+      partialize: (state) => ({ user: state.user, token: state.token }),
     }
   )
 );

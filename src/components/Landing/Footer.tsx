@@ -52,7 +52,7 @@ export const Footer: React.FC<FooterProps> = ({ onGetStarted }) => {
               <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-600 rounded-xl flex items-center justify-center">
                 <Sparkles className="h-6 w-6 text-white" />
               </div>
-              <h3 className="text-2xl font-bold">ContentIA</h3>
+              <h3 className="text-2xl font-bold">Copya</h3>
             </div>
             <p className="text-gray-400 mb-6 leading-relaxed">
               La plataforma definitiva de automatización de redes sociales impulsada por IA. Crea, programa y optimiza tu contenido en todas las plataformas.

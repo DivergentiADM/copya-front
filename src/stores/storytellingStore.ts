@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { storytellingAPI } from '../services/api';
+import { storytellingAPI } from '../services/storytellingApi';
 
 interface StorytellingState {
   stories: any[];
@@ -50,9 +50,10 @@ export const useStorytellingStore = create<StorytellingState>()(
         set({ loading: true, error: null });
         try {
           const response = await storytellingAPI.generateVideoStory(params);
+                
           const newStory = {
-            ...response.data.videoStory,
-            id: response.data.storytellingId,
+            ...response,
+            id: response.data.id,
             createdAt: new Date(),
             status: 'draft'
           };
@@ -104,9 +105,8 @@ export const useStorytellingStore = create<StorytellingState>()(
       loadUserStories: async () => {
         set({ loading: true, error: null });
         try {
-          // This would need a new API endpoint for fetching user stories
-          // For now, we'll use the existing stories from local storage
-          set({ loading: false });
+          const response = await storytellingAPI.getUserStories();
+          set({ stories: response.data.stories, loading: false });
         } catch (error) {
           set({ error: 'Error al cargar historias del usuario', loading: false });
         }
@@ -115,10 +115,9 @@ export const useStorytellingStore = create<StorytellingState>()(
       saveStory: async (story) => {
         set({ loading: true, error: null });
         try {
-          // For now, just update local state
-          // In the future, this would call an API to save to backend
+          const response = await storytellingAPI.saveStory(story);
           set((state) => ({
-            stories: [story, ...state.stories],
+            stories: [response.data.story, ...state.stories],
             loading: false
           }));
         } catch (error) {
@@ -129,9 +128,10 @@ export const useStorytellingStore = create<StorytellingState>()(
       updateStory: async (id, updates) => {
         set({ loading: true, error: null });
         try {
+          const response = await storytellingAPI.updateStory(id, updates);
           set((state) => ({
             stories: state.stories.map(story =>
-              story.id === id ? { ...story, ...updates } : story
+              story.id === id ? response.data.story : story
             ),
             loading: false
           }));
@@ -143,6 +143,7 @@ export const useStorytellingStore = create<StorytellingState>()(
       deleteStory: async (id) => {
         set({ loading: true, error: null });
         try {
+          await storytellingAPI.deleteStory(id);
           set((state) => ({
             stories: state.stories.filter(story => story.id !== id),
             loading: false

@@ -1,49 +1,114 @@
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import React, { useState, useEffect } from 'react';
+import { useForm,Resolver } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { toast } from 'sonner'; // Importación de sonner para toasts
+import { useAuthStore } from '@/stores/authStore';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
-import { useUserStore } from '../../stores/userStore';
-import { LoginCredentials } from '../../types';
+import { LoginCredentials } from '@/types/auth';
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+
+const schema = z.object({
+  email: z.string().email({ message: 'Dirección de email inválida' }),
+  password: z.string().min(6, { message: 'La contraseña debe tener al menos 6 caracteres' }),
+});
 
 export const LoginForm: React.FC = () => {
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
-  
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginCredentials>();
-  const { login, signInWithGoogle } = useUserStore();
+  const { login, signInWithGoogle, loading: isLoading, error } = useAuthStore();
+  const [showPassword, setShowPassword] = useState(false);
 
-  const onSubmit = async (data: LoginCredentials) => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      await login(data);
-      // Let App.tsx handle the routing based on needsProfileCompletion
-    } catch (err: any) {
-      console.error("Login error:", err);
-      setError(err.message || 'Error al iniciar sesión. Por favor intenta de nuevo.');
-    } finally {
-      setIsLoading(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginCredentials>({
+   resolver: zodResolver(schema) as Resolver<LoginCredentials>,
+  });
+
+  // Efecto para mostrar errores globales con toast
+  useEffect(() => {
+    if (error) {
+      toast.error('Error en el inicio de sesión', {
+        description: error,
+        duration: 5000,
+        action: {
+          label: 'Cerrar',
+          onClick: () => toast.dismiss(),
+        },
+      });
     }
-  };
+  }, [error]);
+
+ const onSubmit = async (data: LoginCredentials) => {
+  const loadingToastId = toast.loading('Iniciando sesión...', {
+    description: 'Por favor espera un momento',
+  });
+
+  try {
+    const response = await login(data);
+    console.log(response);
+    
+
+    if (response) {
+      toast.success('¡Inicio de sesión exitoso!', {
+        description: 'Redirigiendo al dashboard...',
+        duration: 2000,
+      });
+
+      setTimeout(() => navigate('/dashboard'), 2000);
+    } else {
+      toast.error('¡Inicio de sesión fallido!', {
+        description: response?.error?.mensaje || 'Credenciales incorrectas',
+        duration: 3000,
+      });
+    }
+  } catch (err: any) {
+    toast.error('Error al iniciar sesión', {
+      description: err?.message || 'Ocurrió un error inesperado',
+      duration: 5000,
+    });
+  } finally {
+    // Este bloque siempre se ejecuta, ocurra o no un error
+    toast.dismiss(loadingToastId);
+  }
+};
+
+
 
   const handleGoogleSignIn = async () => {
     try {
-      setIsLoading(true);
-      setError(null);
+      const loadingToastId = toast.loading('Iniciando con Google...', {
+        description: 'Serás redirigido a Google',
+      });
+      
       await signInWithGoogle();
-      // Let App.tsx handle the routing based on needsProfileCompletion
+      
+      toast.dismiss(loadingToastId);
+      toast.success('¡Inicio con Google exitoso!', {
+        description: 'Redirigiendo al dashboard...',
+        duration: 2000,
+      });
+      
+      setTimeout(() => navigate('/dashboard'), 2000);
+      
     } catch (err: any) {
       console.error("Google sign-in error:", err);
-      setError(err.message || 'Error al iniciar sesión con Google. Por favor intenta de nuevo.');
-    } finally {
-      setIsLoading(false);
+      toast.error('Error al iniciar con Google', {
+        description: err.message || 'Por favor intenta de nuevo',
+        duration: 5000,
+      });
     }
   };
 
   return (
-    <div className="w-full max-w-md mx-auto animate-fade-in">
+    <div className="w-full mt-8 max-w-md mx-auto animate-fade-in">
+      <Link to="/" ><h2 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+            Volver al inicio
+          </h2>
+          </Link> 
       <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-white/20">
         <div className="text-center mb-8">
           <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -56,14 +121,8 @@ export const LoginForm: React.FC = () => {
           <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
             Bienvenido de Nuevo
           </h2>
-          <p className="text-gray-600 mt-2">Inicia sesión en tu cuenta de ContentIA</p>
+          <p className="text-gray-600 mt-2">Inicia sesión en tu cuenta de Copya</p>
         </div>
-
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-700 text-sm mb-6 animate-shake">
-            {error}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div>
@@ -74,13 +133,7 @@ export const LoginForm: React.FC = () => {
               <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type="email"
-                {...register('email', { 
-                  required: 'El email es requerido',
-                  pattern: {
-                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                    message: "Dirección de email inválida"
-                  }
-                })}
+                {...register('email')}
                 className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
                 placeholder="Ingresa tu email"
                 disabled={isLoading}
@@ -99,13 +152,7 @@ export const LoginForm: React.FC = () => {
               <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 type={showPassword ? 'text' : 'password'}
-                {...register('password', { 
-                  required: 'La contraseña es requerida',
-                  minLength: {
-                    value: 6,
-                    message: "La contraseña debe tener al menos 6 caracteres"
-                  }
-                })}
+                {...register('password')}
                 className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
                 placeholder="Ingresa tu contraseña"
                 disabled={isLoading}

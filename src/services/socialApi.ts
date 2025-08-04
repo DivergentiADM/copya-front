@@ -1,57 +1,57 @@
-// src/services/socialApi.ts
-const API_BASE = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-/** Lee el JWT donde lo guardes */
-const getAuthToken = () => localStorage.getItem('token') || '';
+interface RequestOptions extends RequestInit {
+  body?: any;
+}
 
-/** Construye las cabeceras comunes */
-const getHeaders = (isJson: boolean = false) => {
-  const headers: Record<string,string> = {
-    'Authorization': `Bearer ${getAuthToken()}`,
+async function fetchData<T>(url: string, options: RequestOptions = {}): Promise<T> {
+  const authToken = localStorage.getItem('token');
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(options.headers as Record<string, string> || {}),
   };
-  if (isJson) {
-    headers['Content-Type'] = 'application/json';
+
+  if (authToken) {
+    headers['Authorization'] = `Bearer ${authToken}`;
   }
-  return headers;
-};
+
+  const response = await fetch(`${API_BASE_URL}${url}`, {
+    ...options,
+    headers,
+    credentials: 'include',
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ message: response.statusText }));
+    throw new Error(errorData.message || 'Something went wrong');
+  }
+
+  if (response.status === 204) {
+    return {} as T;
+  }
+
+  return response.json();
+}
 
 export const getSocialAccounts = async () => {
-  const res = await fetch(`${API_BASE}/social/accounts`, {
-    method: 'GET',
-    headers: getHeaders(),
-    credentials: 'include'
-  });
-  if (!res.ok) throw new Error('Error al obtener cuentas');
-  return res.json();
+  return fetchData<any>('/social/accounts');
 };
 
 export const initiateSocialConnection = async (platform: string) => {
-  const res = await fetch(`${API_BASE}/social/connect/${platform}/initiate`, {
-    method: 'GET',
-    headers: getHeaders(),
-    credentials: 'include'
-  });
-  if (!res.ok) throw new Error(`Error iniciando conexión con ${platform}`);
-  return res.json(); // { success, data: { authUrl, platform } }
+  return fetchData<any>(`/social/connect/${platform}/initiate`);
 };
 
 export const connectSocialAccount = async (platform: string, credentials: any = {}) => {
-  const res = await fetch(`${API_BASE}/social/connect/${platform}`, {
+  return fetchData<any>(`/social/connect/${platform}`, {
     method: 'POST',
-    headers: getHeaders(true),
-    body: JSON.stringify(credentials),
-    credentials: 'include'
+    body: credentials,
   });
-  if (!res.ok) throw new Error(`Error al conectar ${platform}`);
-  return res.json();
 };
 
 export const disconnectSocialAccount = async (platform: string) => {
-  const res = await fetch(`${API_BASE}/social/disconnect/${platform}`, {
+  return fetchData<any>(`/social/disconnect/${platform}`, {
     method: 'DELETE',
-    headers: getHeaders(),
-    credentials: 'include'
   });
-  if (!res.ok) throw new Error(`Error al desconectar ${platform}`);
-  return res.json();
 };

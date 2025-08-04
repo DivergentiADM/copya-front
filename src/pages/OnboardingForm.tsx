@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useUserStore } from '../stores/userStore';
 import { useNavigate } from 'react-router-dom';
-import ClearUserDataButton from '../components/ClearUser';
-
+import { toast } from 'sonner'; // Importación de Sonner para toasts
+import ClearUser from '@/components/ClearUser';
 
 interface OnboardingData {
   name: string;
@@ -11,7 +11,7 @@ interface OnboardingData {
   profilePicture?: string;
   businessName: string;
   industry: string;
-  website:string,
+  website: string;
   description: string;
   bio: string;
   targetAudience: string;
@@ -21,8 +21,15 @@ interface OnboardingData {
 }
 
 export const OnboardingForm: React.FC = () => {
-  const { user, updateProfile, loading, error } = useUserStore();
+  const { user, updateProfile, loading, error, fetchUserProfile } = useUserStore();
   const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!user) {
+      fetchUserProfile();
+    }
+  }, [user, fetchUserProfile]);
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<OnboardingData>({
     defaultValues: {
@@ -58,36 +65,86 @@ export const OnboardingForm: React.FC = () => {
     }
   }, [user, setValue]);
 
+  // Mostrar errores globales con toast
+  useEffect(() => {
+    if (error) {
+      toast.error('Error en la operación', {
+        description: error,
+        duration: 5000,
+        action: {
+          label: 'Cerrar',
+          onClick: () => toast.dismiss(),
+        },
+      });
+    }
+  }, [error]);
+
   const onSubmit = async (data: OnboardingData) => {
+  setIsSubmitting(true);
+
+  const loadingToastId = toast.loading('Guardando tu perfil...', {
+    description: 'Esto puede tomar unos segundos',
+  });
+
+  try {
     const profileData = {
       name: data.name,
-      email: data.email, // Add email to profileData
-      profilePicture: data.profilePicture, // Add profilePicture to profileData
+      email: data.email,
+      profilePicture: data.profilePicture,
       businessInfo: {
         name: data.businessName,
         industry: data.industry,
-        website:data.website,
+        website: data.website,
         description: data.description,
         bio: data.bio,
         targetAudience: data.targetAudience,
       },
+      agenteID: '687ef16ce84bb0747617f4ba',
+      needsProfileCompletion: false,
       preferences: {
-        publishingDays: data.publishingDays.map(day => day.toLowerCase()),
+        publishingDays: data.publishingDays.map((day) => day.toLowerCase()),
         publishingTime: data.publishingTime,
-        contentTypes: data.contentTypes.map(type => type.toLowerCase().replace(/ /g, '_')),
+        contentTypes: data.contentTypes.map((type) =>
+          type.toLowerCase().replace(/ /g, '_')
+        ),
       },
-      needsProfileCompletion: false, // Set to false after completion
     };
 
-    await updateProfile(profileData);
+    const response = await updateProfile(profileData);
+   
+    toast.dismiss(loadingToastId);
 
-    if (!error) {
-      navigate('/dashboard'); // Redirect to dashboard after successful update
+    if (response.success && response.data) {
+      toast.success('Perfil actualizado correctamente', {
+        description: response.message || 'Redirigiendo al dashboard...',
+        duration: 2000,
+      });
+
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 2000);
+    } else {
+      toast.error('Error al guardar el perfil', {
+        description: response.message || 'Por favor intenta nuevamente',
+        duration: 5000,
+      });
     }
-  };
+
+  } catch (error) {
+    console.error('Error al actualizar perfil:', error);
+    toast.dismiss(loadingToastId);
+    toast.error('Error inesperado al guardar el perfil', {
+      description: 'Por favor intenta nuevamente',
+      duration: 5000,
+    });
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
 
   if (!user) {
-    return <p>Loading user data...</p>; // Or redirect to login
+    return <p>Cargando datos del usuario...</p>;
   }
 
   const contentTypesOptions = [
@@ -100,26 +157,20 @@ export const OnboardingForm: React.FC = () => {
   ];
 
   const publishingDaysOptions = [
-    'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'
+    'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sábado', 'domingo'
   ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-100 via-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <ClearUserDataButton/>
+         <ClearUser/>
       <div className="w-full max-w-2xl bg-white/90 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-white/20">
         <h2 className="text-3xl font-bold text-center mb-6 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
           Completa tu Perfil
         </h2>
+
         <p className="text-gray-600 text-center mb-8">Necesitamos algunos datos más para empezar.</p>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-700 text-sm mb-4">
-            {error}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          {/* Pre-populated fields (read-only or hidden) */}
           <div>
             <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">Nombre Completo</label>
             <input
@@ -149,7 +200,6 @@ export const OnboardingForm: React.FC = () => {
             </div>
           )}
 
-          {/* Business Info Fields */}
           <h3 className="text-xl font-semibold text-gray-800 pt-4">Información del Negocio</h3>
           <div>
             <label htmlFor="businessName" className="block text-sm font-medium text-gray-700 mb-2">Nombre de tu Negocio</label>
@@ -175,7 +225,7 @@ export const OnboardingForm: React.FC = () => {
             {errors.industry && <p className="text-red-500 text-sm mt-1">{errors.industry.message}</p>}
           </div>
           <div>
-            <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-2">Pagina Web</label>
+            <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-2">Página Web</label>
             <input
               type="text"
               id="website"
@@ -222,7 +272,6 @@ export const OnboardingForm: React.FC = () => {
             {errors.targetAudience && <p className="text-red-500 text-sm mt-1">{errors.targetAudience.message}</p>}
           </div>
 
-          {/* Preferences Fields */}
           <h3 className="text-xl font-semibold text-gray-800 pt-4">Preferencias de Contenido</h3>
           <div>
             <label htmlFor="publishingDays" className="block text-sm font-medium text-gray-700 mb-2">Días de Publicación Preferidos</label>
@@ -235,11 +284,10 @@ export const OnboardingForm: React.FC = () => {
                     {...register('publishingDays')}
                     className="form-checkbox h-5 w-5 text-purple-600"
                   />
-                  <span className="ml-2 text-gray-700">{day}</span>
+                  <span className="ml-2 text-gray-700 capitalize">{day}</span>
                 </label>
               ))}
             </div>
-            {errors.publishingDays && <p className="text-red-500 text-sm mt-1">{errors.publishingDays.message}</p>}
           </div>
 
           <div>
@@ -264,19 +312,18 @@ export const OnboardingForm: React.FC = () => {
                     {...register('contentTypes')}
                     className="form-checkbox h-5 w-5 text-purple-600"
                   />
-                  <span className="ml-2 text-gray-700">{type}</span>
+                  <span className="ml-2 text-gray-700 capitalize">{type}</span>
                 </label>
               ))}
             </div>
-            {errors.contentTypes && <p className="text-red-500 text-sm mt-1">{errors.contentTypes.message}</p>}
           </div>
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || isSubmitting}
             className="w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white py-3 rounded-lg font-medium hover:from-purple-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
           >
-            {loading ? 'Guardando...' : 'Guardar y Continuar'}
+            {loading || isSubmitting ? 'Guardando...' : 'Guardar y Continuar'}
           </button>
         </form>
       </div>

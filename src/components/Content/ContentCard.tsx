@@ -65,12 +65,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
         <div className="ml-4 flex-1">
           <div className="flex justify-between items-start mb-3">
             <h3 className="text-lg font-semibold text-gray-900">{idea.title}</h3>
-            {idea.isSaved && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                <Bookmark size={14} className="mr-1" />
-                Guardada
-              </span>
-            )}
+         
           </div>
           
           <div className="w-full max-w-[300px] mx-auto border-gray-800 bg-gray-800 border-[8px] rounded-[2.5rem] h-[550px] shadow-xl flex flex-col">
@@ -86,38 +81,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
               </div>
 
               <div className="flex-grow overflow-y-auto">
-                <div className="bg-gray-100 w-full aspect-square flex items-center justify-center flex-shrink-0 relative">
-                  {imageMedia.length > 0 ? (
-                    <>
-                      <img
-                        src={imageMedia[currentImageIndex].url}
-                        alt={idea.title}
-                        className="w-full h-full object-cover"
-                      />
-                      {imageMedia.length > 1 && (
-                        <>
-                          <button onClick={prevImage} className="absolute left-2 top-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white rounded-full p-1">
-                            <ChevronLeft size={20} />
-                          </button>
-                          <button onClick={nextImage} className="absolute right-2 top-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white rounded-full p-1">
-                            <ChevronRight size={20} />
-                          </button>
-                          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-1">
-                            {imageMedia.map((_, index) => (
-                              <div key={index} className={`w-2 h-2 rounded-full ${index === currentImageIndex ? 'bg-white' : 'bg-gray-400'}`}></div>
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    </>
-                  ) : (
-                    <div className="text-center p-4 text-gray-500">
-                      <ImagePlus className="h-12 w-12 mx-auto mb-2" />
-                      <p className="text-sm">Sin imagen</p>
-                    </div>
-                  )}
-                </div>
-
+              
                 <div className="p-3 flex justify-between flex-shrink-0">
                   <div className="flex space-x-4">
                     <Heart size={24} className="text-gray-900" />

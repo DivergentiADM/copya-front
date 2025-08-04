@@ -2,6 +2,7 @@ import { useUserStore } from '../stores/userStore';
 import { useContentStore } from '../stores/contentStore';
 import { useSocialStore } from '../stores/socialStore';
 import { useAgentStore } from '../stores/agentStore';
+import {useScheduledPostStore} from '@/stores/scheduledPostStore'
 import { useStorytellingStore } from '../stores/storytellingStore';
 
 const ClearUser = () => {
@@ -14,9 +15,8 @@ const ClearUser = () => {
     // Reset all Zustand stores to initial state
     useContentStore.setState({
       ideas: [],
-      scheduledPosts: [],
       loading: false,
-      error: null
+     
     });
     
     useSocialStore.setState({
@@ -39,7 +39,12 @@ const ClearUser = () => {
       lightingStyles: null,
       cameraMovements: null
     });
-    
+    useUserStore.setState({
+       user:null,
+    })
+    useScheduledPostStore.setState({
+      posts:[]
+    })
     // Clear all local storage including persisted stores
     localStorage.clear();
     sessionStorage.clear();
@@ -50,6 +55,7 @@ const ClearUser = () => {
         names.forEach(name => caches.delete(name));
       });
     }
+
     
     // Force reload to clear any in-memory state
     window.location.href = '/'; // Redirect to home
