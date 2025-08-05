@@ -81,14 +81,7 @@ export const ImageGenerator: React.FC = () => {
     toast.success('Prompt copiado al portapapeles');
   };
 
-  const getIdeaWithImage = (idea: ContentIdea) => {
-    return idea.imageUrl ? {
-      url: idea.imageUrl,
-      prompt: '',
-      alt: 'Imagen generada para ' + idea.title,
-      createdAt: idea.updatedAt || new Date().toISOString()
-    } : undefined;
-  };
+
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -104,47 +97,7 @@ export const ImageGenerator: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Selector de contenido */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-semibold mb-4">Selecciona una idea</h2>
-              <div className="space-y-3">
-                {ideas.length === 0 ? (
-                  <p className="text-gray-500 text-center py-4">
-                    No tienes ideas de contenido aún. Crea una en el generador de contenido.
-                  </p>
-                ) : (
-                  ideas.map((idea: any) => (
-                    <div
-                      key={idea.id}
-                      onClick={() => setSelectedIdea(idea.id)}
-                      className={`p-4 border rounded-lg cursor-pointer transition-all ${
-                        selectedIdea === idea.id
-                          ? 'border-purple-500 bg-purple-50'
-                          : 'border-gray-200 hover:border-purple-300'
-                      }`}
-                    >
-                      <h3 className="font-medium text-gray-900">{idea.title}</h3>
-                      <p className="text-sm text-gray-600 mt-1 line-clamp-2">
-                        {idea.content.substring(0, 100)}...
-                      </p>
-                      <div className="flex items-center mt-2">
-                        <span className="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">
-                          {idea.platforms.join(', ')}
-                        </span>
-                        {getIdeaWithImage(idea) && (
-                          <span className="ml-2 text-xs text-green-600 flex items-center">
-                            <Image className="w-3 h-3 mr-1" />
-                            Imagen generada
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
+        
 
           {/* Generador y visualización */}
           <div className="lg:col-span-2">
@@ -208,30 +161,7 @@ export const ImageGenerator: React.FC = () => {
               )}
             </div>
 
-            {/* Historial de imágenes generadas */}
-            <div className="mt-8 bg-white rounded-lg shadow-md p-6">
-              <h3 className="text-lg font-semibold mb-4">Imágenes Generadas</h3>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {ideas
-                  .filter((idea: ContentIdea) => getIdeaWithImage(idea))
-                  .map((idea: ContentIdea) => (
-                    <div key={idea._id} className="border rounded-lg p-2">
-                      <img
-                        src={getIdeaWithImage(idea)?.url}
-                        alt={idea.title}
-                        className="w-full h-32 object-cover rounded"
-                      />
-                      <p className="text-sm font-medium mt-2 line-clamp-1">{idea.title}</p>
-                      <p className="text-xs text-gray-600">{idea.platforms.join(', ')}</p>
-                    </div>
-                  ))}
-                {ideas.filter((idea: ContentIdea) => getIdeaWithImage(idea)).length === 0 && (
-                  <div className="col-span-full text-center py-8">
-                    <p className="text-gray-500">Aún no has generado imágenes</p>
-                  </div>
-                )}
-              </div>
-            </div>
+           
           </div>
         </div>
       </div>

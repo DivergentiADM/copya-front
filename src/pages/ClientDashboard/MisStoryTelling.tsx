@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {   Button} from '@/components/ui/button'
 import { Card} from '@/components/ui/card'
-import {TextField} from '@/components/ui/'
+import TextField from '@/components/ui/textfield'
 import   {Badge} from '@/components/ui/badge'
 import   {Text} from '@/components/ui/text'
 import {Heading } from '@/components/ui/heading'
@@ -13,9 +13,9 @@ import {
   CalendarIcon, 
   VideoIcon, 
   PersonIcon,
-  TokensIcon,
   ReloadIcon
 } from '@radix-ui/react-icons';
+import { log } from 'node:console';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -45,11 +45,8 @@ export const MisStorytelling: React.FC = () => {
     try {
       let url = `${API_BASE_URL}/storytelling/storiesByUser/${authUser.id}`;
       
-      if (startDate && endDate) {
-        url += `/${startDate}/${endDate}`;
-      }
-
-      const response = await fetch(url, {
+     
+      const response = await fetch(`${url}/${startDate}/${endDate}`, {
         headers: {
           Authorization: `Bearer ${authToken}`
         }
@@ -181,7 +178,7 @@ export const MisStorytelling: React.FC = () => {
             Administra y organiza todos tus storytelling generados
           </Text>
         </div>
-        <Text as="div" className="text-sm text-gray-500">
+        <Text as="div" className="text-sm text-white">
           {totalCount} storytelling{totalCount !== 1 ? 's' : ''} guardado{totalCount !== 1 ? 's' : ''}
         </Text>
       </div>
@@ -190,49 +187,43 @@ export const MisStorytelling: React.FC = () => {
       <Card className="p-4">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-white mb-1">
               Buscar
             </label>
-            <TextField.Root>
-              <TextField.Input
-                placeholder="Buscar por título o contenido..."
-                value={searchTerm}
-                onChange={handleSearchChange}
-              />
-            </TextField.Root>
+           <TextField
+              type="date"
+              value={startDate}
+              onChange={handleStartDateChange}
+            />
           </div>
           
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-white mb-1">
               Fecha inicio
             </label>
-            <TextField.Root>
-              <TextField.Input
-                type="date"
-                value={startDate}
-                onChange={handleStartDateChange}
-              />
-            </TextField.Root>
+             <TextField
+              type="date"
+              value={startDate}
+              onChange={handleStartDateChange}
+            />
           </div>
           
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium  text-white mb-1">
               Fecha fin
             </label>
-            <TextField.Root>
-              <TextField.Input
-                type="date"
-                value={endDate}
-                onChange={handleEndDateChange}
-              />
-            </TextField.Root>
+            <TextField
+              type="date"
+              value={endDate}
+              onChange={handleEndDateChange}
+            />
           </div>
           
           <div className="flex items-end space-x-2">
             <Button 
               onClick={handleSearchSubmit}
               disabled={loading}
-              className="flex-1"
+              className="flex-1 bg-slate-100"
               color="purple"
             >
               {loading ? (
@@ -245,8 +236,8 @@ export const MisStorytelling: React.FC = () => {
             
             <Button 
               onClick={clearFilters}
-              variant="soft"
-              className="flex-1"
+              variant="default"
+              className="flex-1 bg-slate-100"
               color="gray"
             >
               Limpiar
@@ -267,7 +258,7 @@ export const MisStorytelling: React.FC = () => {
           <Heading as="h3" size="4" className="text-gray-900 mb-2">
             No se encontraron storytelling
           </Heading>
-          <Text as="p" className="text-gray-500 mb-6">
+          <Text as="p" className="text-white mb-6">
             {stories.length === 0 
               ? "Comienza generando storytelling en el generador de videos" 
               : "Intenta ajustar los filtros de búsqueda"}
@@ -285,7 +276,7 @@ export const MisStorytelling: React.FC = () => {
             {filteredStories.map(story => (
               <Card key={story._id} className="p-4">
                 <div className="flex justify-between items-start">
-                  <Heading as="h3" size="4" className="text-gray-900">
+                  <Heading as="h3" size="4" className="text-white">
                     {story.title}
                   </Heading>
                   <Badge 
@@ -300,17 +291,17 @@ export const MisStorytelling: React.FC = () => {
                 
                 <Box className="mt-3 text-sm text-gray-600">
                   <div className="flex items-center mb-1">
-                    <CalendarIcon className="w-4 h-4 mr-1 text-gray-500" />
+                    <CalendarIcon className="w-4 h-4 mr-1 text-white" />
                     <Text>{new Date(story.createdAt).toLocaleDateString()}</Text>
                   </div>
                   
                   <div className="flex items-center mb-1">
-                    <VideoIcon className="w-4 h-4 mr-1 text-gray-500" />
+                    <VideoIcon className="w-4 h-4 mr-1 text-white" />
                     <Text>{story.platform} • {story.format}</Text>
                   </div>
                   
                   <div className="flex items-center">
-                    <PersonIcon className="w-4 h-4 mr-1 text-gray-500" />
+                    <PersonIcon className="w-4 h-4 mr-1 text-white" />
                     <Text>{story.targetAudience}</Text>
                   </div>
                 </Box>
