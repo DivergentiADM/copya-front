@@ -5,9 +5,9 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import Avatar from '@/components/ui/avatar';
 import { Agent } from '@/types/agent';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Info } from 'lucide-react';
+import { ArrowRight, Info, X } from 'lucide-react';
 
 interface AgentsListProps {
   agents: Agent[];
@@ -30,7 +30,7 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
   if (!agents.length) {
     return (
       <div className="text-center py-12">
-        <Text weight="medium" className="text-white">
+        <Text size="lg" weight="medium" className="text-neutral-600">
           No hay agentes disponibles
         </Text>
       </div>
@@ -39,28 +39,31 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 py-6">
+      {/* Grid de tarjetas - Responsive */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-4 md:gap-6 py-6">
         {agents.map((agent) => (
           <Card 
             key={agent._id} 
-            className="hover:shadow-lg transition-shadow duration-300 p-4 h-full flex flex-col cursor-pointer"
+            className="hover:shadow-lg transition-shadow duration-300 p-4 h-full flex flex-col cursor-pointer group"
             onClick={() => openAgentDialog(agent)}
           >
             <div className="flex flex-col gap-3 h-full">
               {/* Encabezado con avatar e info */}
               <div className="flex items-start gap-3">
-                <Avatar
-                  size="lg"
-                  src={agent.avatar}
-                  fallback={agent.name.charAt(0)}
-                  shape="circle"
-                  className="border-2 border-primary-500 flex-shrink-0"
-                />
-                <div className="min-w-0">
-                  <Heading as="h3" className="text-header text-lg text-white font-bold truncate">
+                <div className="flex-shrink-0">
+                  <Avatar
+                    size="lg"
+                    src={agent.avatar}
+                    fallback={agent.name.charAt(0)}
+                    shape="circle"
+                    className="border-2 border-primary-500"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <Heading as="h3" className="text-lg font-bold text-white truncate">
                     {agent.name}
                   </Heading>
-                  <Text className="text-subtext text-white text-sm truncate">
+                  <Text className="text-sm text-white truncate">
                     {agent.agentType}
                   </Text>
                 </div>
@@ -69,7 +72,6 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
               {/* Estado y especialidades */}
               <div className="flex justify-between items-center mt-2">
                 <Badge 
-                  variant="default" 
                   className={
                     agent.status === 'active' ? 'bg-green-100 text-green-800' : 
                     agent.status === 'in-development' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'
@@ -78,12 +80,12 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
                   {agent.status}
                 </Badge>
                 
-                <div className="flex gap-1 text-white">
+                <div className="flex gap-1 ">
                   {agent.professionalProfile.industries?.slice(0, 2).map((industry, index) => (
                     <Badge 
                       key={index} 
                       variant="outline" 
-                      className="text-subtext text-xs truncate max-w-[80px]"
+                      className="text-xs text-white truncate max-w-[80px]"
                       title={industry}
                     >
                       {industry}
@@ -98,13 +100,17 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
               </div>
 
               {/* Breve descripción */}
-              <Text className="text-subtext text-sm line-clamp-3 text-white mt-2 flex-grow">
+              <Text className="text-white text-sm line-clamp-3 mt-2 flex-grow">
                 {agent.promptInfo || agent.communicationStyle.personality}
               </Text>
 
               {/* Botón para más detalles */}
               <div className="mt-3 flex justify-end">
-                <Button variant="link" size="sm" className="text-primary-600 p-0">
+                <Button 
+                  variant="link" 
+                  size="sm" 
+                  className="text-primary-600 p-0 group-hover:text-primary-800 transition-colors"
+                >
                   Ver detalles <ArrowRight className="ml-1 h-4 w-4" />
                 </Button>
               </div>
@@ -113,134 +119,148 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
         ))}
       </div>
 
-      {/* Diálogo para detalles del agente */}
+      {/* Diálogo para detalles del agente - Responsive */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         {selectedAgent && (
-          <DialogContent className="max-w-2xl max-h-[90vh] bg-slate-300 overflow-y-auto">
-            <DialogHeader>
-              <div className="flex items-start gap-4">
-                <Avatar
-                  size="xl"
-                  src={selectedAgent.avatar}
-                  fallback={selectedAgent.name.charAt(0)}
-                  shape="circle"
-                  className="border-2 border-primary-500 flex-shrink-0"
-                />
-                <div>
-                  <DialogTitle className="text-2xl font-bold text-header">
-                    {selectedAgent.name}
-                  </DialogTitle>
-                  <Text className="text-subtext text-lg">
-                    {selectedAgent.agentType}
-                  </Text>
-                  <Badge 
-                    variant="default" 
-                    className={`mt-2 ${
-                      selectedAgent.status === 'active' ? 'bg-green-100 text-green-800' : 
-                      selectedAgent.status === 'in-development' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'
-                    }`}
-                  >
-                    {selectedAgent.status}
-                  </Badge>
+          <DialogContent className="max-w-4xl max-h-[90vh] bg-slate-400 overflow-y-auto sm:rounded-lg">
+            <DialogHeader className="border-b pb-4">
+              <div className="flex justify-between items-start">
+                <div className="flex items-start gap-4">
+                  <Avatar
+                    size="xl"
+                    src={selectedAgent.avatar}
+                    fallback={selectedAgent.name.charAt(0)}
+                    shape="circle"
+                    className="border-2 border-primary-500 flex-shrink-0"
+                  />
+                  <div>
+                    <DialogTitle className="text-2xl font-bold text-gray-900">
+                      {selectedAgent.name}
+                    </DialogTitle>
+                    <Text className="text-gray-600 text-lg">
+                      {selectedAgent.agentType}
+                    </Text>
+                    <Badge 
+                      className={`mt-2 ${
+                        selectedAgent.status === 'active' ? 'bg-green-100 text-green-800' : 
+                        selectedAgent.status === 'in-development' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'
+                      }`}
+                    >
+                      {selectedAgent.status}
+                    </Badge>
+                  </div>
                 </div>
+                <button 
+                  onClick={closeDialog}
+                  className="rounded-full p-1 hover:bg-gray-100 focus:outline-none"
+                >
+                  <X className="h-6 w-6 text-gray-500" />
+                </button>
               </div>
             </DialogHeader>
 
             <div className="mt-6 space-y-6">
               {/* Información profesional */}
               <div>
-                <Heading as="h4" className="text-lg font-semibold text-header mb-2 flex items-center">
+                <Heading as="h4" className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
                   <Info className="mr-2 h-5 w-5 text-primary-600" />
                   Perfil Profesional
                 </Heading>
                 <div className="bg-gray-50 rounded-lg p-4">
-                  <Text className="text-subtext mb-3">
-                    <span className="font-medium text-header">Experiencia:</span> {selectedAgent.professionalProfile.experience}
+                  <Text className="text-gray-700 mb-3">
+                    <span className="font-medium text-gray-900">Experiencia:</span> {selectedAgent.professionalProfile.experience}
                   </Text>
                   
                   <div className="mt-3">
-                    <Text className="font-medium text-header mb-1">Industrias:</Text>
+                    <Text className="font-medium text-gray-900 mb-1">Industrias:</Text>
                     <div className="flex flex-wrap gap-2">
                       {selectedAgent.professionalProfile.industries?.map((industry, index) => (
-                        <Badge key={index} variant="outline" className="text-subtext">
+                        <Badge key={index} variant="outline" className="text-gray-600">
                           {industry}
                         </Badge>
                       ))}
                     </div>
                   </div>
                   
-                  <div className="mt-3">
-                    <Text className="font-medium text-header mb-1">Logros:</Text>
-                    <ul className="list-disc pl-5 text-subtext space-y-1">
-                      {selectedAgent.professionalProfile.achievements?.map((achievement, index) => (
-                        <li key={index}>{achievement}</li>
-                      ))}
-                    </ul>
-                  </div>
+                  {selectedAgent.professionalProfile.achievements?.length > 0 && (
+                    <div className="mt-3">
+                      <Text className="font-medium text-gray-900 mb-1">Logros:</Text>
+                      <ul className="list-disc pl-5 text-gray-700 space-y-1">
+                        {selectedAgent.professionalProfile.achievements?.map((achievement, index) => (
+                          <li key={index}>{achievement}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </div>
 
               {/* Estilo de comunicación */}
               <div>
-                <Heading as="h4" className="text-lg font-semibold text-header mb-2 flex items-center">
+                <Heading as="h4" className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
                   <Info className="mr-2 h-5 w-5 text-primary-600" />
                   Estilo de Comunicación
                 </Heading>
                 <div className="bg-gray-50 rounded-lg p-4">
-                  <Text className="text-subtext">
+                  <Text className="text-gray-700">
                     {selectedAgent.communicationStyle.personality}
                   </Text>
                   
-                  <div className="mt-3">
-                    <Text className="font-medium text-header mb-1">Frases características:</Text>
-                    <div className="flex flex-wrap gap-2">
-                      {selectedAgent.communicationStyle.signaturePhrases?.slice(0, 5).map((phrase, index) => (
-                        <Badge key={index} variant="outline" className="bg-blue-50 text-blue-800">
-                          {phrase}
-                        </Badge>
-                      ))}
+                  {selectedAgent.communicationStyle.signaturePhrases?.length > 0 && (
+                    <div className="mt-3">
+                      <Text className="font-medium text-gray-900 mb-1">Frases características:</Text>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedAgent.communicationStyle.signaturePhrases?.slice(0, 5).map((phrase, index) => (
+                          <Badge key={index} variant="outline" className="bg-blue-50 text-blue-800">
+                            {phrase}
+                          </Badge>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
 
               {/* Habilidades técnicas */}
-              {selectedAgent.technicalExpertise.tools?.length > 0 && (
+              {(selectedAgent.technicalExpertise.tools?.length > 0 || selectedAgent.technicalExpertise.methodologies?.length > 0) && (
                 <div>
-                  <Heading as="h4" className="text-lg font-semibold text-header mb-2 flex items-center">
+                  <Heading as="h4" className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
                     <Info className="mr-2 h-5 w-5 text-primary-600" />
                     Habilidades Técnicas
                   </Heading>
                   <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="mb-3">
-                      <Text className="font-medium text-header mb-1">Herramientas:</Text>
-                      <div className="flex flex-wrap gap-2">
-                        {selectedAgent.technicalExpertise.tools.map((tool, index) => (
-                          <Badge 
-                            key={index} 
-                            variant="default" 
-                            className="bg-primary-100 text-primary-800"
-                          >
-                            {tool}
-                          </Badge>
-                        ))}
+                    {selectedAgent.technicalExpertise.tools?.length > 0 && (
+                      <div className="mb-3">
+                        <Text className="font-medium text-gray-900 mb-1">Herramientas:</Text>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedAgent.technicalExpertise.tools.map((tool, index) => (
+                            <Badge 
+                              key={index} 
+                              className="bg-primary-100 text-primary-800"
+                            >
+                              {tool}
+                            </Badge>
+                          ))}
+                        </div>
                       </div>
-                    </div>
+                    )}
                     
-                    <div>
-                      <Text className="font-medium text-header mb-1">Metodologías:</Text>
-                      <div className="flex flex-wrap gap-2">
-                        {selectedAgent.technicalExpertise.methodologies?.map((method, index) => (
-                          <Badge 
-                            key={index} 
-                            variant="outline" 
-                            className="bg-purple-50 text-purple-800"
-                          >
-                            {method}
-                          </Badge>
-                        ))}
+                    {selectedAgent.technicalExpertise.methodologies?.length > 0 && (
+                      <div>
+                        <Text className="font-medium text-gray-900 mb-1">Metodologías:</Text>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedAgent.technicalExpertise.methodologies?.map((method, index) => (
+                            <Badge 
+                              key={index} 
+                              variant="outline" 
+                              className="bg-purple-50 text-purple-800"
+                            >
+                              {method}
+                            </Badge>
+                          ))}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
               )}

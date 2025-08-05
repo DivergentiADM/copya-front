@@ -111,12 +111,7 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
     
 
 
-        {/* Agent Selection */}
-        <SidebarAgentCard
-          agent={selectedAgent}
-          onOpenDialog={() => setIsDialogOpen(true)}
-          loading={loading}
-        />
+       
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto py-4">
@@ -169,15 +164,7 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
         </nav>
       </aside>
 
-      {/* Agent Selection Dialog */}
-      <AgentDetailsDialog
-        isOpen={isDialogOpen}
-        onClose={() => setIsDialogOpen(false)}
-        agents={agents}
-        selectedAgent={selectedAgent}
-        onSelectAgent={handleSelectAgent}
-        loading={loading}
-      />
+      
     </>
   );
 };
