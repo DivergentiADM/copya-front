@@ -1,6 +1,5 @@
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { 
   Dialog, 
@@ -9,16 +8,63 @@ import {
   DialogTitle, 
   DialogTrigger,
   DialogOverlay,
-  DialogPortal
+  DialogPortal,
+  DialogClose
 } from '@/components/ui/dialog';
-import { useUserStore } from '@/stores/userStore';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { useUserStore } from '@/stores/userStore';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-// Objetos por defecto para evitar errores
-const DEFAULT_BUSINESS_INFO = {
+// Tipos para Buyer Persona
+type BusinessInfo = {
+  bio: string;
+  brandColors: {
+    primary: string;
+    secondary: string;
+    accent: string;
+  };
+  description: string;
+  industry: string;
+  logo: string | null;
+  name: string;
+  targetAudience: string;
+  website: string;
+  referencias: string[];
+  competenciaDirecta: string[];
+};
+
+type Preferences = {
+  notifications: {
+    email: boolean;
+    push: boolean;
+    sms: boolean;
+  };
+  publishingDays: string[];
+  publishingTime: string;
+  timezone: string;
+  contentTypes: string[];
+  language?: string;
+};
+
+type BuyerPersona = {
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  businessInfo: BusinessInfo;
+  preferences: Preferences;
+};
+
+interface ProfileProps {
+  user?: any;
+  buyerPersona?: BuyerPersona; // Hacer opcional
+}
+
+const DEFAULT_BUSINESS_INFO: BusinessInfo = {
   bio: '',
   brandColors: {
     primary: '#cccccc',
@@ -31,41 +77,43 @@ const DEFAULT_BUSINESS_INFO = {
   name: '',
   targetAudience: '',
   website: '',
+  referencias: [],
+  competenciaDirecta: []
 };
 
-const DEFAULT_PREFERENCES = {
+const DEFAULT_PREFERENCES: Preferences = {
   notifications: {
     email: false,
     push: false,
+    sms: false
   },
-  selectedAgent: null,
-  timezone: 'UTC',
-  language: 'es',
   publishingDays: [],
+  publishingTime: '09:00',
+  timezone: 'UTC',
+  contentTypes: [],
 };
 
-const DEFAULT_LIMITS = {
-  monthlyPosts: 0,
-  aiGenerations: 0,
-  socialAccounts: 0,
-};
-
-const DEFAULT_USAGE = {
-  currentMonthPosts: 0,
-  currentMonthGenerations: 0,
-  lastResetDate: new Date().toISOString(),
+// Buyer Persona por defecto
+const DEFAULT_BUYER_PERSONA: BuyerPersona = {
+  name: '',
+  email: '',
+  emailVerified: false,
+  businessInfo: DEFAULT_BUSINESS_INFO,
+  preferences: DEFAULT_PREFERENCES
 };
 
 export const Profile = () => {
-  const { user: authUser } = useUserStore();
   const authToken = localStorage.getItem('token');
-  
   const [isLoading, setIsLoading] = useState(true);
-  const [user, setUser] = useState<any>(null);
-  const [dialogContent, setDialogContent] = useState<{
-    title: string;
-    content: React.ReactNode;
-  } | null>(null);
+  const { user: authUser } = useUserStore();
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [user, setUser] = useState<any>({}); // Objeto vacío para prevenir errores
+  const [buyerPersona,setBuyerPersona] = useState<any>({})
+  console.log(buyerPersona);
+  
+  // Usar buyerPersona por defecto si es undefined
+  const safeBuyerPersona = buyerPersona || DEFAULT_BUYER_PERSONA;
+  console.log(safeBuyerPersona.name);
   
   useEffect(() => {
     const fetchUserProfile = async () => {
@@ -86,9 +134,12 @@ export const Profile = () => {
         if (!response.ok) {
           throw new Error('Error al cargar el perfil');
         }
-        
+       
         const userData = await response.json();
-        setUser(userData);
+         console.log(userData);
+        
+        setUser(userData.user || {});
+        setBuyerPersona(userData.buyerPersona|| {})
       } catch (error) {
         console.error('Error fetching user profile:', error);
         toast.error('No se pudo cargar la información del perfil');
@@ -98,28 +149,24 @@ export const Profile = () => {
     };
 
     fetchUserProfile();
-  }, [authUser]);
+  }, [authUser, authToken]);
 
-  // Función para abrir diálogos
-  const openDialog = (title: string, content: React.ReactNode) => {
-    setDialogContent({ title, content });
-  };
+  const [editedBuyerPersona, setEditedBuyerPersona] = useState<BuyerPersona>(safeBuyerPersona);
+  const [dialogContent, setDialogContent] = useState<{
+    title: string;
+    content: React.ReactNode;
+  } | null>(null);
 
   // Función para formatear fechas
   const formatDate = (dateString: string) => {
     if (!dateString) return 'N/A';
-    
-    try {
-      return new Date(dateString).toLocaleDateString('es-ES', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return 'Fecha inválida';
-    }
+    return new Date(dateString).toLocaleDateString('es-ES', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   };
 
   // Función para traducir días de publicación
@@ -144,56 +191,51 @@ export const Profile = () => {
     return days.map(day => dayMap[day.toLowerCase()] || day);
   };
 
-  // Si está cargando, mostrar skeletons
-  if (isLoading) {
-    return (
-      <div className="max-w-6xl mx-auto p-4 bg-dashboard-bg">
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-6 mb-8">
-          <Skeleton className="w-24 h-24 rounded-full bg-card-bg" />
-          <div className="space-y-2">
-            <Skeleton className="h-8 w-64 bg-card-bg" />
-            <Skeleton className="h-6 w-48 bg-card-bg" />
-            <Skeleton className="h-4 w-32 bg-card-bg" />
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[...Array(4)].map((_, i) => (
-            <Card key={i} className="bg-card-bg">
-              <CardHeader>
-                <Skeleton className="h-6 w-32 bg-neutral-200" />
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {[...Array(5)].map((_, j) => (
-                  <div key={j}>
-                    <Skeleton className="h-4 w-24 mb-1 bg-neutral-200" />
-                    <Skeleton className="h-4 w-full bg-neutral-200" />
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
-    );
-  }
+  // Función para guardar cambios del buyer persona
+  const handleSaveBuyerPersona = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/user/buyer-persona/${user.id}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${authToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(editedBuyerPersona)
+      });
 
-  // Si no hay usuario, mostrar mensaje
-  if (!user) {
-    return (
-      <div className="max-w-6xl mx-auto p-4 text-center bg-dashboard-bg">
-        <h2 className="text-2xl font-bold mb-4 text-header-text">Perfil no disponible</h2>
-        <p className="text-subtext">No se encontraron datos de usuario</p>
-      </div>
-    );
-  }
+      if (!response.ok) {
+        throw new Error('Error al actualizar el buyer persona');
+      }
 
-  // Usar valores del store con defaults
-  const businessInfo = user.businessInfo || DEFAULT_BUSINESS_INFO;
-  const preferences = user.preferences || DEFAULT_PREFERENCES;
-  const limits = user.limits || DEFAULT_LIMITS;
-  const usage = user.usage || DEFAULT_USAGE;
+      toast.success('Buyer persona actualizado correctamente');
+      setIsEditDialogOpen(false);
+    } catch (error) {
+      console.error('Error updating buyer persona:', error);
+      toast.error('Error al actualizar el buyer persona');
+    }
+  };
 
-  // Calcular porcentajes de uso con protección contra división por cero
+  // Función para abrir diálogos
+  const openDialog = (title: string, content: React.ReactNode) => {
+    setDialogContent({ title, content });
+  };
+
+  // Usar valores con defaults seguros
+  const businessInfo = user?.businessInfo || DEFAULT_BUSINESS_INFO;
+  const preferences = user?.preferences || DEFAULT_PREFERENCES;
+  const limits = user?.limits || { 
+    monthlyPosts: 0, 
+    aiGenerations: 0, 
+    socialAccounts: 0 
+  };
+  
+  const usage = user?.usage || { 
+    currentMonthPosts: 0, 
+    currentMonthGenerations: 0, 
+    lastResetDate: new Date().toISOString() 
+  };
+
+  // Calcular porcentajes de uso
   const postsPercentage = limits.monthlyPosts > 0
     ? Math.min(100, Math.round((usage.currentMonthPosts / limits.monthlyPosts) * 100))
     : 0;
@@ -202,82 +244,289 @@ export const Profile = () => {
     ? Math.min(100, Math.round((usage.currentMonthGenerations / limits.aiGenerations) * 100))
     : 0;
 
-  // Función para renderizar detalles del agente
+  // Renderizar detalles del agente
   const renderAgentDetails = () => {
-    if (!user.agenteID) return <p className="text-subtext">No hay agente seleccionado</p>;
+    if (!user?.agenteID) return <p className="text-subtext">No hay agente seleccionado</p>;
     
     return (
       <div className="space-y-4">
         <div>
           <h3 className="font-bold text-header-text">Información Profesional</h3>
-          <p className="text-subtext">{user.agenteID.professionalProfile?.experience}</p>
+          <p className="text-subtext">{user.agenteID.professionalProfile?.experience || 'N/A'}</p>
         </div>
         
         <div>
           <h3 className="font-bold text-header-text">Estilo de Comunicación</h3>
-          <p><strong className="text-header-text">Personalidad:</strong> <span className="text-subtext">{user.agenteID.communicationStyle?.personality}</span></p>
-          <p><strong className="text-header-text">Tono:</strong> <span className="text-subtext">{user.agenteID.communicationStyle?.tone}</span></p>
-          <p><strong className="text-header-text">Estructura Narrativa:</strong> <span className="text-subtext">{user.agenteID.communicationStyle?.narrativeStructure}</span></p>
+          <p><strong className="text-header-text">Personalidad:</strong> 
+            <span className="text-subtext"> {user.agenteID.communicationStyle?.personality || 'N/A'}</span>
+          </p>
+          <p><strong className="text-header-text">Tono:</strong> 
+            <span className="text-subtext"> {user.agenteID.communicationStyle?.tone || 'N/A'}</span>
+          </p>
+          <p><strong className="text-header-text">Estructura Narrativa:</strong> 
+            <span className="text-subtext"> {user.agenteID.communicationStyle?.narrativeStructure || 'N/A'}</span>
+          </p>
         </div>
         
         <div>
           <h3 className="font-bold text-header-text">Frases Firma</h3>
           <ul className="list-disc pl-5 text-subtext">
-            {user.agenteID.communicationStyle?.signaturePhrases?.map(
+            {user.agenteID.communicationStyle?.signaturePhrases?.map?.(
               (phrase: string, i: number) => <li key={i}>{phrase}</li>
-            )}
+            ) || <li>No hay frases registradas</li>}
           </ul>
         </div>
       </div>
     );
   };
 
-  // Función para renderizar detalles del plan
+  // Renderizar detalles del plan
   const renderPlanDetails = () => {
-    if (!user.plan) return <p className="text-subtext">No hay plan seleccionado</p>;
+    if (!user?.plan) return <p className="text-subtext">No hay plan seleccionado</p>;
     
     return (
       <div className="space-y-4">
-        <p><strong className="text-header-text">Descripción:</strong> <span className="text-subtext">{user.plan.description}</span></p>
-        <p><strong className="text-header-text">Precio:</strong> <span className="text-subtext">${(user.plan.price / 1000).toFixed(3)} CLP</span></p>
+        <p><strong className="text-header-text">Descripción:</strong> 
+          <span className="text-subtext"> {user.plan.description || 'N/A'}</span>
+        </p>
+        <p><strong className="text-header-text">Precio:</strong> 
+          <span className="text-subtext"> ${(user.plan.price / 1000).toFixed(3)} CLP</span>
+        </p>
         
         <div>
           <h3 className="font-bold text-header-text">Ideal Para</h3>
           <ul className="list-disc pl-5 text-subtext">
-            {user.plan.idealFor?.map((item: string, i: number) => (
+            {user.plan.idealFor?.map?.((item: string, i: number) => (
               <li key={i}>{item}</li>
+            )) || <li>No disponible</li>}
+          </ul>
+        </div>
+        
+        <div>
+          <h3 className="font-bold text-header-text">Límites</h3>
+          <ul className="list-disc pl-5 text-subtext">
+            {Object.entries(user.plan.limits || {}).map(([key, value]) => (
+              <li key={key}>
+                <strong className="text-header-text">{key}:</strong> {value}
+              </li>
             ))}
           </ul>
         </div>
         
         <div>
-            <h3 className="font-bold text-header-text">Límites</h3>
-            <ul className="list-disc pl-5 text-subtext">
-              {Object.entries(user.plan.limits as Record<string, string | number> || {}).map(([key, value]) => (
-                <li key={key}>
-                  <strong className="text-header-text">{key}:</strong> {value}
-                </li>
-              ))}
-            </ul>
-          </div>
-        
-        <div>
           <h3 className="font-bold text-header-text">Características Principales</h3>
           <ul className="list-disc pl-5 text-subtext">
-            {user.plan.features?.base?.slice(0, 5).map((feat: any, i: number) => (
+            {user.plan.features?.base?.slice(0, 5).map?.((feat: any, i: number) => (
               <li key={i}><strong className="text-header-text">{feat.title}:</strong> {feat.description}</li>
-            ))}
+            )) || <li>No hay características disponibles</li>}
           </ul>
         </div>
       </div>
     );
   };
+
+  // Diálogo para editar buyer persona
+  const renderEditBuyerPersonaDialog = () => (
+    <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+      <DialogPortal>
+        <DialogOverlay className="bg-black/60 backdrop-blur-md fixed inset-0 z-50 transition-opacity duration-300" />
+        <DialogContent className="fixed left-[50%] top-[50%] z-50 max-w-2xl w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] bg-gradient-to-br from-white to-neutral-50 border border-neutral-200 rounded-xl shadow-2xl p-0 overflow-hidden transform transition-all duration-300 scale-[0.98] data-[state=open]:scale-100">
+          <div className="absolute inset-0 bg-[url('/src/assets/card-pattern.svg')] bg-[length:100px_100px] opacity-[0.02] z-0" />
+          
+          <DialogHeader className="relative p-6 border-b border-neutral-200 bg-gradient-to-r from-primary-50/30 to-secondary-50/30">
+            <DialogTitle className="text-2xl font-bold text-primary-800 flex items-center gap-2">
+              <div className="w-2 h-8 bg-primary-500 rounded-full"></div>
+              Editar Buyer Persona
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="relative max-h-[65vh] overflow-y-auto p-6 text-neutral-700 bg-white/80 backdrop-blur-sm grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="name">Nombre</Label>
+                <Input
+                  id="name"
+                  value={editedBuyerPersona.name}
+                  onChange={(e) => setEditedBuyerPersona({
+                    ...editedBuyerPersona,
+                    name: e.target.value
+                  })}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={editedBuyerPersona.email}
+                  onChange={(e) => setEditedBuyerPersona({
+                    ...editedBuyerPersona,
+                    email: e.target.value
+                  })}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="businessName">Nombre del Negocio</Label>
+                <Input
+                  id="businessName"
+                  value={editedBuyerPersona.businessInfo?.name}
+                  onChange={(e) => setEditedBuyerPersona({
+                    ...editedBuyerPersona,
+                    businessInfo: {
+                      ...editedBuyerPersona.businessInfo,
+                      name: e.target.value
+                    }
+                  })}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="industry">Industria</Label>
+                <Input
+                  id="industry"
+                  value={editedBuyerPersona.businessInfo?.industry}
+                  onChange={(e) => setEditedBuyerPersona({
+                    ...editedBuyerPersona,
+                    businessInfo: {
+                      ...editedBuyerPersona.businessInfo,
+                      industry: e.target.value
+                    }
+                  })}
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="website">Sitio Web</Label>
+                <Input
+                  id="website"
+                  value={editedBuyerPersona.businessInfo?.website}
+                  onChange={(e) => setEditedBuyerPersona({
+                    ...editedBuyerPersona,
+                    businessInfo: {
+                      ...editedBuyerPersona.businessInfo,
+                      website: e.target.value
+                    }
+                  })}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="description">Descripción</Label>
+                <Textarea
+                  id="description"
+                  value={editedBuyerPersona.businessInfo?.description}
+                  onChange={(e) => setEditedBuyerPersona({
+                    ...editedBuyerPersona,
+                    businessInfo: {
+                      ...editedBuyerPersona.businessInfo,
+                      description: e.target.value
+                    }
+                  })}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="targetAudience">Audiencia Objetivo</Label>
+                <Textarea
+                  id="targetAudience"
+                  value={editedBuyerPersona.businessInfo?.targetAudience}
+                  onChange={(e) => setEditedBuyerPersona({
+                    ...editedBuyerPersona,
+                    businessInfo: {
+                      ...editedBuyerPersona.businessInfo,
+                      targetAudience: e.target.value
+                    }
+                  })}
+                />
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex justify-end gap-3 p-6 border-t border-neutral-200">
+            <DialogClose asChild>
+              <Button variant="outline">Cancelar</Button>
+            </DialogClose>
+            <Button onClick={handleSaveBuyerPersona}>Guardar Cambios</Button>
+          </div>
+        </DialogContent>
+      </DialogPortal>
+    </Dialog>
+  );
+
+  // Renderizar sección de buyer persona
+  const renderBuyerPersonaSection = () => (
+    <Card className="bg-card-bg">
+      <CardHeader>
+        <div className="flex justify-between items-center">
+          <CardTitle className="text-header-text">Buyer Persona</CardTitle>
+          <Button 
+            variant="outline"
+            className='bg-slate-100'
+            onClick={() => setIsEditDialogOpen(true)}
+          >
+            Editar
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <p className="text-sm text-subtext">Nombre</p>
+          <p className="text-header-text">{safeBuyerPersona.name}</p>
+        </div>
+        
+        <div>
+          <p className="text-sm text-subtext">Email</p>
+          <p className="text-header-text">{safeBuyerPersona.email}</p>
+        </div>
+        
+        <div>
+          <p className="text-sm text-subtext">Negocio</p>
+          <p className="text-header-text">{safeBuyerPersona.businessInfo?.name || 'N/A'}</p>
+        </div>
+        
+        <div>
+          <p className="text-sm text-subtext">Industria</p>
+          <p className="text-header-text">{safeBuyerPersona.businessInfo?.industry || 'N/A'}</p>
+        </div>
+        
+        <div>
+          <p className="text-sm text-subtext">Sitio Web</p>
+          <a 
+            href={safeBuyerPersona.businessInfo?.website} 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="text-blue-500 hover:underline"
+          >
+            {safeBuyerPersona.businessInfo?.website || 'N/A'}
+          </a>
+        </div>
+        
+        <div>
+          <p className="text-sm text-subtext">Descripción</p>
+          <p className="text-header-text">{safeBuyerPersona.businessInfo?.description || 'N/A'}</p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+
+  // Mostrar estado de carga
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-6xl mx-auto p-4 bg-dashboard-bg">
       {/* Encabezado de perfil */}
       <div className="flex flex-col md:flex-row items-start md:items-center gap-6 mb-8">
-        {user.profilePicture ? (
+        {user?.profilePicture ? (
           <img 
             src={user.profilePicture} 
             alt="Profile" 
@@ -287,13 +536,13 @@ export const Profile = () => {
           <div className="bg-neutral-200 border-2 border-dashed border-divider rounded-xl w-24 h-24" />
         )}
         <div>
-          <h1 className="text-3xl font-bold text-header-text">{user.name || 'Nombre no disponible'}</h1>
-          <p className="text-subtext">{user.email || 'Email no disponible'}</p>
+          <h1 className="text-3xl font-bold text-header-text">{user?.name || 'Nombre no disponible'}</h1>
+          <p className="text-subtext">{user?.email || 'Email no disponible'}</p>
           <div className="flex items-center mt-2 gap-2">
             <span className={`inline-block h-3 w-3 rounded-full ${
-              user.isActive ? 'bg-green-500' : 'bg-red-500'
+              user?.isActive ? 'bg-green-500' : 'bg-red-500'
             }`}></span>
-            <span className="text-subtext">{user.isActive ? 'Cuenta activa' : 'Cuenta inactiva'}</span>
+            <span className="text-subtext">{user?.isActive ? 'Cuenta activa' : 'Cuenta inactiva'}</span>
           </div>
         </div>
       </div>
@@ -309,43 +558,45 @@ export const Profile = () => {
             <CardContent className="space-y-4">
               <div>
                 <p className="text-sm text-subtext">Nombre</p>
-                <p className="text-header-text">{user.name || 'N/A'}</p>
+                <p className="text-header-text">{user?.name || 'N/A'}</p>
               </div>
               
               <div>
                 <p className="text-sm text-subtext">Email</p>
-                <p className="text-header-text">{user.email || 'N/A'}</p>
+                <p className="text-header-text">{user?.email || 'N/A'}</p>
               </div>
               
               <div>
                 <p className="text-sm text-subtext">Autenticación</p>
                 <p className="text-header-text">
-                  {user.authProvider || 'N/A'} 
-                  {user.emailVerified && ' (Verificado)'}
+                  {user?.authProvider || 'N/A'} 
+                  {user?.emailVerified && ' (Verificado)'}
                 </p>
               </div>
               
               <div>
                 <p className="text-sm text-subtext">Rol</p>
-                <p className="text-header-text">{user.role?.name || 'N/A'}</p>
+                <p className="text-header-text">{user?.role?.name || 'N/A'}</p>
               </div>
               
               <div>
                 <p className="text-sm text-subtext">Creado el</p>
-                <p className="text-header-text">{formatDate(user.createdAt)}</p>
+                <p className="text-header-text">{formatDate(user?.createdAt)}</p>
               </div>
               
               <div>
                 <p className="text-sm text-subtext">Última actividad</p>
-                <p className="text-header-text">{formatDate(user.lastActiveAt)}</p>
+                <p className="text-header-text">{formatDate(user?.lastActiveAt)}</p>
               </div>
               
               <div>
                 <p className="text-sm text-subtext">Inicios de sesión</p>
-                <p className="text-header-text">{user.loginCount || 0} veces</p>
+                <p className="text-header-text">{user?.loginCount || 0} veces</p>
               </div>
             </CardContent>
           </Card>
+
+          {renderBuyerPersonaSection()}
 
           <Card className="bg-card-bg">
             <CardHeader>
@@ -354,15 +605,15 @@ export const Profile = () => {
             <CardContent className="space-y-4">
               <div>
                 <p className="text-sm text-subtext">Verificación de email</p>
-                <p className={`${user.emailVerified ? 'text-green-500' : 'text-orange-500'}`}>
-                  {user.emailVerified ? 'Completada' : 'Pendiente'}
+                <p className={`${user?.emailVerified ? 'text-green-500' : 'text-orange-500'}`}>
+                  {user?.emailVerified ? 'Completada' : 'Pendiente'}
                 </p>
               </div>
               
               <div>
                 <p className="text-sm text-subtext">Autenticación en 2 pasos</p>
-                <p className={`${user.twoFactorEnabled ? 'text-green-500' : 'text-orange-500'}`}>
-                  {user.twoFactorEnabled ? 'Activada' : 'Desactivada'}
+                <p className={`${user?.twoFactorEnabled ? 'text-green-500' : 'text-orange-500'}`}>
+                  {user?.twoFactorEnabled ? 'Activada' : 'Desactivada'}
                 </p>
               </div>
             </CardContent>
@@ -464,8 +715,8 @@ export const Profile = () => {
                   <div className="mb-4">
                     <p className="text-sm text-subtext">Plan Actual</p>
                     <div className="flex items-center justify-between">
-                      <p className="font-medium text-header-text">{user.plan?.name || 'N/A'}</p>
-                      {user.plan && (
+                      <p className="font-medium text-header-text">{user?.plan?.name || 'N/A'}</p>
+                      {user?.plan && (
                         <Dialog>
                           <DialogTrigger asChild>
                             <Button 
@@ -487,7 +738,7 @@ export const Profile = () => {
                   
                   <div className="mb-4">
                     <p className="text-sm text-subtext">Válido hasta</p>
-                    <p className="text-header-text">{formatDate(user.planExpiresAt)}</p>
+                    <p className="text-header-text">{formatDate(user?.planExpiresAt)}</p>
                   </div>
                   
                   <div>
@@ -550,8 +801,8 @@ export const Profile = () => {
             <div>
               <p className="text-sm text-subtext">Agente Seleccionado</p>
               <div className="flex items-center justify-between">
-                <p className="text-header-text">{user.agenteID?.name || 'Ninguno'}</p>
-                {user.agenteID && (
+                <p className="text-header-text">{user?.agenteID?.name || 'Ninguno'}</p>
+                {user?.agenteID && (
                   <Dialog>
                     <DialogTrigger asChild>
                       <Button 
@@ -573,7 +824,9 @@ export const Profile = () => {
             
             <div>
               <p className="text-sm text-subtext mb-2">Idioma</p>
-              <p className="text-header-text">{preferences.language === 'es' ? 'Español' : preferences.language || 'N/A'}</p>
+              <p className="text-header-text">
+                {preferences.language === 'es' ? 'Español' : preferences.language || 'N/A'}
+              </p>
             </div>
             
             <div>
@@ -643,38 +896,38 @@ export const Profile = () => {
             
             <div>
               <p className="text-sm text-subtext mb-2">Perfil Completo</p>
-              <p className={`font-medium ${user.needsProfileCompletion ? 'text-orange-500' : 'text-green-500'}`}>
-                {user.needsProfileCompletion ? 'Pendiente' : 'Completado'}
+              <p className={`font-medium ${user?.needsProfileCompletion ? 'text-orange-500' : 'text-green-500'}`}>
+                {user?.needsProfileCompletion ? 'Pendiente' : 'Completado'}
               </p>
             </div>
           </div>
         </CardContent>
       </Card>
 
-   {/* Diálogo genérico */}
-{dialogContent && (
-  <Dialog open={true} onOpenChange={() => setDialogContent(null)}>
-    <DialogPortal>
-      <DialogOverlay className="bg-black/60 backdrop-blur-md fixed inset-0 z-50 transition-opacity duration-300" />
-      <DialogContent className="fixed left-[50%] top-[50%] z-50 max-w-2xl w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] bg-gradient-to-br from-white to-neutral-50 border border-neutral-200 rounded-xl shadow-2xl p-0 overflow-hidden transform transition-all duration-300 scale-[0.98] data-[state=open]:scale-100">
-        <div className="absolute inset-0 bg-[url('/src/assets/card-pattern.svg')] bg-[length:100px_100px] opacity-[0.02] z-0" />
-        
-        <DialogHeader className="relative p-6 border-b border-neutral-200 bg-gradient-to-r from-primary-50/30 to-secondary-50/30">
-          <DialogTitle className="text-2xl font-bold text-primary-800 flex items-center gap-2">
-            <div className="w-2 h-8 bg-primary-500 rounded-full"></div>
-            {dialogContent.title}
-          </DialogTitle>
-        </DialogHeader>
-        
-        <div className="relative max-h-[65vh] overflow-y-auto p-6 text-neutral-700 bg-white/80 backdrop-blur-sm">
-          {dialogContent.content}
-        </div>
-        
-        
-      </DialogContent>
-    </DialogPortal>
-  </Dialog>
-)}
+      {/* Diálogos */}
+      {renderEditBuyerPersonaDialog()}
+      
+      {dialogContent && (
+        <Dialog open={true} onOpenChange={() => setDialogContent(null)}>
+          <DialogPortal>
+            <DialogOverlay className="bg-black/60 backdrop-blur-md fixed inset-0 z-50 transition-opacity duration-300" />
+            <DialogContent className="fixed left-[50%] top-[50%] z-50 max-w-2xl w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] bg-gradient-to-br from-white to-neutral-50 border border-neutral-200 rounded-xl shadow-2xl p-0 overflow-hidden transform transition-all duration-300 scale-[0.98] data-[state=open]:scale-100">
+              <div className="absolute inset-0 bg-[url('/src/assets/card-pattern.svg')] bg-[length:100px_100px] opacity-[0.02] z-0" />
+              
+              <DialogHeader className="relative p-6 border-b border-neutral-200 bg-gradient-to-r from-primary-50/30 to-secondary-50/30">
+                <DialogTitle className="text-2xl font-bold text-primary-800 flex items-center gap-2">
+                  <div className="w-2 h-8 bg-primary-500 rounded-full"></div>
+                  {dialogContent.title}
+                </DialogTitle>
+              </DialogHeader>
+              
+              <div className="relative max-h-[65vh] overflow-y-auto p-6 text-neutral-700 bg-white/80 backdrop-blur-sm">
+                {dialogContent.content}
+              </div>
+            </DialogContent>
+          </DialogPortal>
+        </Dialog>
+      )}
     </div>
   );
 };

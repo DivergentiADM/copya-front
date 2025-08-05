@@ -5,7 +5,7 @@ import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import Avatar from '@/components/ui/avatar';
 import { Agent } from '@/types/agent';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Info, X } from 'lucide-react';
 
@@ -30,7 +30,7 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
   if (!agents.length) {
     return (
       <div className="text-center py-12">
-        <Text size="lg" weight="medium" className="text-neutral-600">
+        <Text  weight="medium" className="text-neutral-600">
           No hay agentes disponibles
         </Text>
       </div>

@@ -118,7 +118,7 @@ export const MisIdeas: React.FC = () => {
     }
   };
 
-  const handleDownloadImage = (imageUrl: string, title: string) => {
+  const handleDownloadImage = (imageUrl: string ) => {
     window.open(imageUrl, '_blank');
   };
 
@@ -137,26 +137,7 @@ export const MisIdeas: React.FC = () => {
     showToast('Editando idea...', 'info');
   };
 
-  const handleDuplicate = async (ideaId: string) => {
-    try {
-      // Clonar la idea localmente
-      const original = ideas.find(i => i._id === ideaId);
-      if (!original) return;
-      
-      const duplicated = {
-        ...original,
-        _id: Math.random().toString(36).substring(2, 9), // ID temporal
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      };
-      
-      setIdeas(prev => [duplicated, ...prev]);
-      setFilteredIdeas(prev => [duplicated, ...prev]);
-      showToast('Idea duplicada con éxito', 'success');
-    } catch (error) {
-      showToast('Error al duplicar la idea', 'error');
-    }
-  };
+
 
   // Aplicar filtro de búsqueda cuando cambia el término o las ideas
   useEffect(() => {

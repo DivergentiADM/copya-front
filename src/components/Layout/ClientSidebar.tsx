@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import React from 'react';
+import { NavLink } from 'react-router-dom';
 import { 
   Home, 
   Share2, 
@@ -13,9 +13,7 @@ import {
   Clock,
   Video
 } from 'lucide-react';
-import { useAgentStore } from '../../stores/agentStore';
-import SidebarAgentCard from '../ClientDashboard/SidebarAgentCard';
-import AgentDetailsDialog from '../ClientDashboard/AgentDetailsDialog';
+
 
 interface ClientSidebarProps {
   isOpen: boolean;
@@ -23,18 +21,6 @@ interface ClientSidebarProps {
 }
 
 export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose }) => {
-  const location = useLocation();
-  const { agents, selectedAgent, loading, fetchAgents, selectAgent } = useAgentStore();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  useEffect(() => {
-    fetchAgents();
-  }, [fetchAgents]);
-
-  const handleSelectAgent = async (agentId: string) => {
-    await selectAgent(agentId);
-    setIsDialogOpen(false);
-  };
 
   const menuSections = [
     {
@@ -73,9 +59,6 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
     }
   ];
 
-  const isActive = (path: string) => {
-    return location.pathname === path || location.pathname.startsWith(path + '/');
-  };
 
   return (
     <>
