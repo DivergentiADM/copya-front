@@ -24,6 +24,7 @@ import { RegisterForm } from './components/Auth/RegisterForm';
 import { useToast } from './components/Toast';
 import { Toaster } from 'sonner';
 import AgentsPage from '@/pages/AgentPage';
+import { MisStorytelling } from './pages/ClientDashboard/MisStoryTelling';
 
 
 function App() {
@@ -78,6 +79,8 @@ function App() {
             <Route path="/dashboard/analytics" element={<SocialAccounts />} />
             <Route path="/dashboard/profile" element={<Profile />} />
             <Route path="/dashboard/video-storytelling" element={<VideoStorytelling />} />
+             <Route path="/dashboard/mis-storytelling" element={<MisStorytelling />} />
+            
             <Route path="/dashboard/settings" element={<VideoStorytelling />} />
           </Route>
         </Route>

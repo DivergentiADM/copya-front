@@ -10,7 +10,7 @@ import {
   BarChart2,
   Star,
   Sparkles,
-  Clock,
+  Blocks,
   Video
 } from 'lucide-react';
 
@@ -38,16 +38,15 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
         { path: '/dashboard/mis-ideas', icon: Star, label: 'Mis Ideas', badge: null },
         { path: '/dashboard/content-generator', icon: FileText, label: 'Crear Contenido', badge: null },
         { path: '/dashboard/calendar', icon: Calendar, label: 'Calendario', badge: null },
-        { path: '/dashboard/scheduled-posts', icon: Clock, label: 'Programados', badge: null },
         { path: '/dashboard/video-storytelling', icon: Video, label: 'Guiones Storytelling', badge: 'Beta' },
-        { path: '/dashboard/mis-storytelling', icon: Video, label: 'Mis Guiones Storytelling', badge: 'Beta' },
+        { path: '/dashboard/mis-storytelling', icon: Blocks, label: 'Mis Guiones Storytelling', badge: 'Beta' },
       ]
     },
     {
       title: 'Redes Sociales',
       items: [
         { path: '/dashboard/social-accounts', icon: Share2, label: 'Mis Cuentas', badge: null },
-        { path: '/dashboard/analytics', icon: BarChart2, label: 'Analíticas', badge: null },
+        
       ]
     },
     {
