@@ -41,12 +41,14 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
       title: 'Principal',
       items: [
         { path: '/dashboard', icon: Home, label: 'Dashboard', badge: null },
-        { path: '/dashboard/imagen-generator', icon: Sparkles, label: 'Generador de imagenes con IA', badge: 'Nuevo' },
+        { path: '/dashboard/agentes', icon: Sparkles, label: 'Agentes de IA', badge: 'Nuevo' },
+        
       ]
     },
     {
       title: 'Contenido',
       items: [
+        { path: '/dashboard/imagen-generator', icon: Sparkles, label: 'Generador de imagenes con IA', badge: 'Nuevo' },
         { path: '/dashboard/mis-ideas', icon: Star, label: 'Mis Ideas', badge: null },
         { path: '/dashboard/content-generator', icon: FileText, label: 'Crear Contenido', badge: null },
         { path: '/dashboard/calendar', icon: Calendar, label: 'Calendario', badge: null },

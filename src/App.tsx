@@ -23,6 +23,7 @@ import { LoginForm } from './components/Auth/LoginForm';
 import { RegisterForm } from './components/Auth/RegisterForm';
 import { useToast } from './components/Toast';
 import { Toaster } from 'sonner';
+import AgentsPage from '@/pages/AgentPage';
 
 
 function App() {
@@ -39,7 +40,7 @@ function App() {
     } 
     
   }, [user, navigate]);
-
+  
   return (
     <>
       <ToastContainer />
@@ -67,6 +68,7 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={['688400391dce2f85f4ad03a0']} />}>
           <Route path="/dashboard" element={<ClientLayout />}>
             <Route index element={<Dashboard />} />
+            <Route path="/dashboard/agentes" element={<AgentsPage />} />
             <Route path="/dashboard/content-generator" element={<ContentGenerator />} />
             <Route path="/dashboard/imagen-generator" element={<ImageGenerator />} />
             <Route path="/dashboard/mis-ideas" element={<MisIdeas />} />

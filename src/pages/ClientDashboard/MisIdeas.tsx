@@ -21,7 +21,7 @@ export const MisIdeas: React.FC = () => {
   const authToken = localStorage.getItem('token');
   const id = authUser.id
 
-  console.log(authUser,authToken);
+
   
 
   // Fetch ideas desde API con el formato correcto
@@ -274,7 +274,6 @@ export const MisIdeas: React.FC = () => {
                 onPublishNow={handlePublishNow}
                 onSchedule={handleSchedule}
                 onEdit={handleEdit}
-                onDuplicate={handleDuplicate}
                 isGeneratingImage={false}
               />
             ))}
