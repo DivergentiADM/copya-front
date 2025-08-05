@@ -30,7 +30,7 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
   if (!agents.length) {
     return (
       <div className="text-center py-12">
-        <Text size="lg" weight="medium" className="text-neutral-600">
+        <Text weight="medium" className="text-white">
           No hay agentes disponibles
         </Text>
       </div>
@@ -57,10 +57,10 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
                   className="border-2 border-primary-500 flex-shrink-0"
                 />
                 <div className="min-w-0">
-                  <Heading as="h3" className="text-header text-lg font-bold truncate">
+                  <Heading as="h3" className="text-header text-lg text-white font-bold truncate">
                     {agent.name}
                   </Heading>
-                  <Text className="text-subtext text-sm truncate">
+                  <Text className="text-subtext text-white text-sm truncate">
                     {agent.agentType}
                   </Text>
                 </div>
@@ -78,7 +78,7 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
                   {agent.status}
                 </Badge>
                 
-                <div className="flex gap-1">
+                <div className="flex gap-1 text-white">
                   {agent.professionalProfile.industries?.slice(0, 2).map((industry, index) => (
                     <Badge 
                       key={index} 
@@ -98,7 +98,7 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
               </div>
 
               {/* Breve descripción */}
-              <Text className="text-subtext text-sm line-clamp-3 mt-2 flex-grow">
+              <Text className="text-subtext text-sm line-clamp-3 text-white mt-2 flex-grow">
                 {agent.promptInfo || agent.communicationStyle.personality}
               </Text>
 
@@ -116,7 +116,7 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
       {/* Diálogo para detalles del agente */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         {selectedAgent && (
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-2xl max-h-[90vh] bg-slate-300 overflow-y-auto">
             <DialogHeader>
               <div className="flex items-start gap-4">
                 <Avatar
