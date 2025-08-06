@@ -7,7 +7,7 @@ export const ClientLayout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-gradient-to-br from-primary-50 via-secondary-50 to-primary-100">
       <ClientNavbar onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
       
       <div className="flex">

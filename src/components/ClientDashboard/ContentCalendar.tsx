@@ -29,9 +29,9 @@ export const ContentCalendar: React.FC = () => {
   const scheduledDays = [3, 7, 12, 15, 19, 23, 28]; // Mock scheduled days
   
   return (
-    <div className="bg-white/90 backdrop-blur-md rounded-2xl p-6 border border-white/20 shadow-lg">
+    <div className="bg-surface-50 backdrop-blur-md rounded-2xl p-6 border border-border shadow-lg">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-xl font-bold text-gray-900 flex items-center">
+        <h3 className="text-xl font-bold text-text-primary flex items-center">
           <Calendar className="h-5 w-5 mr-2" />
           Content Calendar
         </h3>
@@ -50,7 +50,7 @@ export const ContentCalendar: React.FC = () => {
       
       <div className="grid grid-cols-7 gap-1 text-center text-sm">
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-          <div key={day} className="p-2 text-gray-500 font-medium">
+          <div key={day} className="p-2 text-text-tertiary font-medium">
             {day}
           </div>
         ))}
@@ -61,9 +61,9 @@ export const ContentCalendar: React.FC = () => {
             className={`
               p-2 h-10 flex items-center justify-center rounded-lg transition-colors
               ${day === null ? '' : 
-                day === today.getDate() ? 'bg-purple-100 text-purple-600 font-bold' :
-                scheduledDays.includes(day) ? 'bg-green-100 text-green-600 font-medium' :
-                'hover:bg-gray-100 text-gray-700'
+                day === today.getDate() ? 'bg-primary-100 text-primary-600 font-bold' :
+                scheduledDays.includes(day) ? 'bg-success-100 text-success-600 font-medium' :
+                'hover:bg-neutral-100 text-text-secondary'
               }
             `}
           >
@@ -75,15 +75,15 @@ export const ContentCalendar: React.FC = () => {
       <div className="mt-4 flex items-center justify-between text-sm">
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-1">
-            <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
-            <span className="text-gray-600">Today</span>
+            <div className="w-3 h-3 bg-primary-500 rounded-full"></div>
+            <span className="text-text-secondary">Today</span>
           </div>
           <div className="flex items-center space-x-1">
-            <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-            <span className="text-gray-600">Scheduled</span>
+            <div className="w-3 h-3 bg-success-500 rounded-full"></div>
+            <span className="text-text-secondary">Scheduled</span>
           </div>
         </div>
-        <button className="text-purple-600 hover:text-purple-700 font-medium">
+        <button className="text-primary-600 hover:text-primary-700 font-medium">
           View Schedule
         </button>
       </div>

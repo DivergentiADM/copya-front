@@ -21,7 +21,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     return (
       <Comp
         ref={ref}
-        className={`rounded-xl border bg-white shadow-sm transition-all hover:shadow-md dark:bg-gray-800 ${className}`}
+        className={`rounded-xl border bg-surface-50 shadow-sm transition-all hover:shadow-md ${className}`}
         {...props}
       />
     );
@@ -34,7 +34,7 @@ const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={`flex flex-col space-y-1.5 p-6 ${className}`}
+      className={`flex flex-col space-y-1.5 p-6 border-b border-border-light ${className}`}
       {...props}
     />
   )
@@ -48,7 +48,7 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
     return (
       <Comp
         ref={ref}
-        className={`text-xl font-semibold leading-none tracking-tight text-gray-900 dark:text-white ${className}`}
+        className={`text-xl font-semibold leading-none tracking-tight text-text-primary ${className}`}
         {...props}
       />
     );
@@ -61,7 +61,7 @@ const CardContent = React.forwardRef<HTMLDivElement, CardContentProps>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={`p-6 pt-0 text-gray-700 dark:text-gray-300 ${className}`}
+      className={`p-6 pt-0 text-text-secondary ${className}`}
       {...props}
     />
   )

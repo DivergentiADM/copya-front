@@ -32,14 +32,26 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
       ]
     },
     {
-      title: 'Contenido',
+      title: 'Imagenes para  Contenido',
       items: [
         { path: '/dashboard/imagen-generator', icon: Sparkles, label: 'Generador de imagenes con IA', badge: 'Nuevo' },
+        
+              
+      ]
+    },
+    {
+       title: 'Generar Idea Contenido',
+        items: [
         { path: '/dashboard/mis-ideas', icon: Star, label: 'Mis Ideas', badge: null },
-        { path: '/dashboard/content-generator', icon: FileText, label: 'Crear Contenido', badge: null },
-        { path: '/dashboard/calendar', icon: Calendar, label: 'Calendario', badge: null },
+        { path: '/dashboard/content-generator', icon: FileText, label: 'Crear Contenido', badge: null }
+        ]
+    },
+    {
+      title: 'Storytelling',
+      items: [
         { path: '/dashboard/video-storytelling', icon: Video, label: 'Guiones Storytelling', badge: 'Beta' },
         { path: '/dashboard/mis-storytelling', icon: Blocks, label: 'Mis Guiones Storytelling', badge: 'Beta' },
+
       ]
     },
     {
@@ -99,7 +111,7 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
         <nav className="flex-1 overflow-y-auto py-4">
           {menuSections.map((section, sectionIndex) => (
             <div key={sectionIndex} className="mb-6">
-              <h3 className="px-6 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+              <h3 className="px-6 text-xs font-semibold text-purple-600  uppercase tracking-wider mb-3">
                 {section.title}
               </h3>
               <ul className="space-y-1">

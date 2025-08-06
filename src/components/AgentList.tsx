@@ -30,7 +30,7 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
   if (!agents.length) {
     return (
       <div className="text-center py-12">
-        <Text  weight="medium" className="text-neutral-600">
+        <Text  weight="medium" className="text-text-secondary">
           No hay agentes disponibles
         </Text>
       </div>
@@ -60,10 +60,10 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <Heading as="h3" className="text-lg font-bold text-white truncate">
+                  <Heading as="h3" className="text-lg font-bold text-text-primary truncate">
                     {agent.name}
                   </Heading>
-                  <Text className="text-sm text-white truncate">
+                  <Text className="text-sm text-text-secondary truncate">
                     {agent.agentType}
                   </Text>
                 </div>
@@ -73,8 +73,8 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
               <div className="flex justify-between items-center mt-2">
                 <Badge 
                   className={
-                    agent.status === 'active' ? 'bg-green-100 text-green-800' : 
-                    agent.status === 'in-development' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'
+                    agent.status === 'active' ? 'bg-success-100 text-success-800' : 
+                    agent.status === 'in-development' ? 'bg-warning-100 text-warning-800' : 'bg-error-100 text-error-800'
                   }
                 >
                   {agent.status}
@@ -85,7 +85,7 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
                     <Badge 
                       key={index} 
                       variant="outline" 
-                      className="text-xs text-white truncate max-w-[80px]"
+                      className="text-xs text-text-secondary truncate max-w-[80px]"
                       title={industry}
                     >
                       {industry}
@@ -100,7 +100,7 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
               </div>
 
               {/* Breve descripción */}
-              <Text className="text-white text-sm line-clamp-3 mt-2 flex-grow">
+              <Text className="text-text-secondary text-sm line-clamp-3 mt-2 flex-grow">
                 {agent.promptInfo || agent.communicationStyle.personality}
               </Text>
 
@@ -122,7 +122,7 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
       {/* Diálogo para detalles del agente - Responsive */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         {selectedAgent && (
-          <DialogContent className="max-w-4xl max-h-[90vh] bg-slate-400 overflow-y-auto sm:rounded-lg">
+          <DialogContent className="max-w-4xl max-h-[90vh] bg-surface-100 overflow-y-auto sm:rounded-lg">
             <DialogHeader className="border-b pb-4">
               <div className="flex justify-between items-start">
                 <div className="flex items-start gap-4">
@@ -134,16 +134,16 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
                     className="border-2 border-primary-500 flex-shrink-0"
                   />
                   <div>
-                    <DialogTitle className="text-2xl font-bold text-gray-900">
+                    <DialogTitle className="text-2xl font-bold text-text-primary">
                       {selectedAgent.name}
                     </DialogTitle>
-                    <Text className="text-gray-600 text-lg">
+                    <Text className="text-text-secondary text-lg">
                       {selectedAgent.agentType}
                     </Text>
                     <Badge 
                       className={`mt-2 ${
-                        selectedAgent.status === 'active' ? 'bg-green-100 text-green-800' : 
-                        selectedAgent.status === 'in-development' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'
+                        selectedAgent.status === 'active' ? 'bg-success-100 text-success-800' : 
+                        selectedAgent.status === 'in-development' ? 'bg-warning-100 text-warning-800' : 'bg-error-100 text-error-800'
                       }`}
                     >
                       {selectedAgent.status}
@@ -152,9 +152,9 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
                 </div>
                 <button 
                   onClick={closeDialog}
-                  className="rounded-full p-1 hover:bg-gray-100 focus:outline-none"
+                  className="rounded-full p-1 hover:bg-surface-200 focus:outline-none"
                 >
-                  <X className="h-6 w-6 text-gray-500" />
+              
                 </button>
               </div>
             </DialogHeader>
@@ -162,20 +162,20 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
             <div className="mt-6 space-y-6">
               {/* Información profesional */}
               <div>
-                <Heading as="h4" className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
+                <Heading as="h4" className="text-lg font-semibold text-text-primary mb-2 flex items-center">
                   <Info className="mr-2 h-5 w-5 text-primary-600" />
                   Perfil Profesional
                 </Heading>
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <Text className="text-gray-700 mb-3">
-                    <span className="font-medium text-gray-900">Experiencia:</span> {selectedAgent.professionalProfile.experience}
+                <div className="bg-surface-100 rounded-lg p-4">
+                  <Text className="text-text-secondary mb-3">
+                    <span className="font-medium text-text-primary">Experiencia:</span> {selectedAgent.professionalProfile.experience}
                   </Text>
                   
                   <div className="mt-3">
-                    <Text className="font-medium text-gray-900 mb-1">Industrias:</Text>
+                    <Text className="font-medium text-text-primary mb-1">Industrias:</Text>
                     <div className="flex flex-wrap gap-2">
                       {selectedAgent.professionalProfile.industries?.map((industry, index) => (
-                        <Badge key={index} variant="outline" className="text-gray-600">
+                        <Badge key={index} variant="outline" className="text-text-secondary">
                           {industry}
                         </Badge>
                       ))}
@@ -184,8 +184,8 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
                   
                   {selectedAgent.professionalProfile.achievements?.length > 0 && (
                     <div className="mt-3">
-                      <Text className="font-medium text-gray-900 mb-1">Logros:</Text>
-                      <ul className="list-disc pl-5 text-gray-700 space-y-1">
+                      <Text className="font-medium text-text-primary mb-1">Logros:</Text>
+                      <ul className="list-disc pl-5 text-text-secondary space-y-1">
                         {selectedAgent.professionalProfile.achievements?.map((achievement, index) => (
                           <li key={index}>{achievement}</li>
                         ))}
@@ -197,21 +197,21 @@ const AgentsList: React.FC<AgentsListProps> = ({ agents }) => {
 
               {/* Estilo de comunicación */}
               <div>
-                <Heading as="h4" className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
+                <Heading as="h4" className="text-lg font-semibold text-text-primary mb-2 flex items-center">
                   <Info className="mr-2 h-5 w-5 text-primary-600" />
                   Estilo de Comunicación
                 </Heading>
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <Text className="text-gray-700">
+                <div className="bg-surface-100 rounded-lg p-4">
+                  <Text className="text-text-secondary">
                     {selectedAgent.communicationStyle.personality}
                   </Text>
                   
                   {selectedAgent.communicationStyle.signaturePhrases?.length > 0 && (
                     <div className="mt-3">
-                      <Text className="font-medium text-gray-900 mb-1">Frases características:</Text>
+                      <Text className="font-medium text-text-primary mb-1">Frases características:</Text>
                       <div className="flex flex-wrap gap-2">
                         {selectedAgent.communicationStyle.signaturePhrases?.slice(0, 5).map((phrase, index) => (
-                          <Badge key={index} variant="outline" className="bg-blue-50 text-blue-800">
+                          <Badge key={index} variant="outline" className="bg-primary-50 text-primary-800">
                             {phrase}
                           </Badge>
                         ))}
