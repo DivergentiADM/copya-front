@@ -43,13 +43,13 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
        title: 'Generar Idea Contenido',
         items: [
         { path: '/dashboard/mis-ideas', icon: Star, label: 'Mis Ideas', badge: null },
-        { path: '/dashboard/content-generator', icon: FileText, label: 'Crear Contenido', badge: null }
+        { path: '/dashboard/content-generator', icon: FileText, label: 'Generador ideas Contenido', badge: null }
         ]
     },
     {
       title: 'Storytelling',
       items: [
-        { path: '/dashboard/video-storytelling', icon: Video, label: 'Guiones Storytelling', badge: 'Beta' },
+        { path: '/dashboard/video-storytelling', icon: Video, label: 'Generador de Guiones Storytelling', badge: 'Beta' },
         { path: '/dashboard/mis-storytelling', icon: Blocks, label: 'Mis Guiones Storytelling', badge: 'Beta' },
 
       ]
@@ -65,7 +65,7 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
       title: 'Configuración',
       items: [
         { path: '/dashboard/profile', icon: User, label: 'Perfil', badge: null },
-        { path: '/dashboard/settings', icon: Settings, label: 'Configuración', badge: null },
+        
       ]
     }
   ];

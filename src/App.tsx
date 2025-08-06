@@ -73,10 +73,7 @@ function App() {
             <Route path="/dashboard/content-generator" element={<ContentGenerator />} />
             <Route path="/dashboard/imagen-generator" element={<ImageGenerator />} />
             <Route path="/dashboard/mis-ideas" element={<MisIdeas />} />
-            <Route path="/dashboard/calendar" element={<Calendar />} />
             <Route path="/dashboard/social-accounts" element={<SocialAccounts />} />
-            <Route path="/dashboard/scheduled-posts" element={<SocialAccounts />} />
-            <Route path="/dashboard/analytics" element={<SocialAccounts />} />
             <Route path="/dashboard/profile" element={<Profile />} />
             <Route path="/dashboard/video-storytelling" element={<VideoStorytelling />} />
              <Route path="/dashboard/mis-storytelling" element={<MisStorytelling />} />
