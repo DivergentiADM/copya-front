@@ -11,7 +11,7 @@ const STORYTELLING_CONSTANTS = {
   PLATFORMS: ['instagram', 'tiktok', 'youtube', 'facebook', 'linkedin'] as const,
   LIGHTING_STYLES: ['natural', 'professional', 'dramatic', 'soft'] as const,
   VISUAL_STYLES: ['professional', 'casual', 'dramatic', 'minimal', 'vibrant', 'vintage'] as const,
-  PROVIDERS: ['gemini', 'claude', 'openai', 'openaia'] as const,
+  PROVIDERS: ['gemini', 'openai'] as const,
   VIDEO_FORMATS: {
     instagram: {
       reel: { name: 'Reel', maxDuration: 90 },

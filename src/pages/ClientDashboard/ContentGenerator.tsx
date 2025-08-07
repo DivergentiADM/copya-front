@@ -238,7 +238,6 @@ export const ContentGenerator: React.FC = () => {
                 disabled={isGenerating}
               >
                 <option value="openai">OpenAI (GPT)</option>
-                <option value="claude">Claude (Anthropic)</option>
                 <option value="gemini">Gemini (Google)</option>
               </select>
               <p className="text-xs text-gray-500">

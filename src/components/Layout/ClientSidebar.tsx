@@ -35,15 +35,16 @@ export const ClientSidebar: React.FC<ClientSidebarProps> = ({ isOpen, onClose })
       title: 'Imagenes para  Contenido',
       items: [
         { path: '/dashboard/imagen-generator', icon: Sparkles, label: 'Generador de imagenes con IA', badge: 'Nuevo' },
-        
+        { path: '/dashboard/mis-images', icon: Sparkles, label: 'Mis imagenes con IA', badge: 'Nuevo' },
               
       ]
     },
     {
        title: 'Generar Idea Contenido',
         items: [
-        { path: '/dashboard/mis-ideas', icon: Star, label: 'Mis Ideas', badge: null },
-        { path: '/dashboard/content-generator', icon: FileText, label: 'Generador ideas Contenido', badge: null }
+        { path: '/dashboard/content-generator', icon: FileText, label: 'Generador ideas Contenido', badge: null },
+        { path: '/dashboard/mis-ideas', icon: Star, label: 'Mis Ideas', badge: null }
+        
         ]
     },
     {
