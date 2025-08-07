@@ -15,7 +15,7 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent, isSelected, onSelect }) =>
           ? 'border-primary-500 bg-primary-50 shadow-lg' 
           : 'border-border bg-surface-50 hover:border-primary-300 hover:shadow-md'
       }`}
-      onClick={() => onSelect(agent.id)}
+      onClick={() => onSelect(agent.id || agent._id)}
     >
       {/* Selection indicator */}
       {isSelected && (

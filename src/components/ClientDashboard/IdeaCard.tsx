@@ -2,14 +2,13 @@
 import React from 'react';
 import { ContentIdea } from '../../types';
 import { 
-  CalendarIcon, 
-  ClockIcon, 
-  SparklesIcon,
-  ArrowUpTrayIcon,
   CheckCircleIcon,
   ChatBubbleLeftEllipsisIcon,
   HashtagIcon
 } from '@heroicons/react/24/outline';
+import { ImageGeneratorDialog } from '@/pages/ClientDashboard/DialogImage';
+
+
 
 interface IdeaCardProps {
   idea: ContentIdea;
@@ -72,7 +71,6 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({
   isSelected,
   isGeneratingImage,
   onSelect,
-  onPublishNow,
   onSchedule,
   onGenerateImage
 }) => {
@@ -139,31 +137,18 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({
         </div>
       </div>
       
-      {/* Acciones */}
+
+     {/* Sección de acciones */}
       <div className="px-4 pb-4 grid grid-cols-3 gap-3">
-        <button
-          onClick={onGenerateImage}
-          disabled={isGeneratingImage}
-          className={`py-2 px-1 flex flex-col items-center justify-center rounded-lg transition-all ${
-            isGeneratingImage
-              ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-              : 'bg-gradient-to-b from-gray-50 to-gray-100 text-gray-700 hover:from-indigo-50 hover:to-indigo-100 hover:text-indigo-700 shadow-sm hover:shadow-md'
-          }`}
-        >
-          <SparklesIcon className="w-5 h-5 mb-1" />
-          <span className="text-xs">Generar imagen</span>
-        </button>
-        
-       
-        
-        <button
-          onClick={onSchedule}
-          className="py-2 px-1 flex flex-col items-center justify-center rounded-lg bg-gradient-to-b from-gray-50 to-gray-100 text-gray-700 hover:from-blue-50 hover:to-blue-100 hover:text-blue-700 shadow-sm hover:shadow-md transition-all"
-        >
-          <CalendarIcon className="w-5 h-5 mb-1" />
-          <span className="text-xs">Programar</span>
-        </button>
+        <ImageGeneratorDialog
+          onImageGenerated={(imageUrl) => {
+            // Aquí manejas la imagen generada
+            console.log("Imagen generada:", imageUrl);
+            // Ejemplo: actualizar un estado en el componente padre
+            // setGeneratedImageUrl(imageUrl);
+          }}
+        />
       </div>
-    </div>
+          </div>
   );
 };

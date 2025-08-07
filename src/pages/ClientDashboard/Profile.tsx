@@ -290,7 +290,7 @@ export const Profile = () => {
           <span className="text-subtext"> {user.plan.description || 'N/A'}</span>
         </p>
         <p><strong className="text-header-text">Precio:</strong> 
-          <span className="text-subtext"> ${(user.plan.price / 1000).toFixed(3)} CLP</span>
+          <span className="text-subtext"> ${(user.plan.price ).toFixed(1)} USD</span>
         </p>
         
         <div>

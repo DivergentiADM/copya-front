@@ -7,9 +7,7 @@ import {OnboardingForm} from './pages/OnboardingForm';
 import  AdminDashboard from './pages/Admin/AdminDashboard';
 import { Dashboard } from './pages/ClientDashboard/Dashboard';
 import { ContentGenerator } from './pages/ClientDashboard/ContentGenerator';
-import { ImageGenerator } from './pages/ClientDashboard/ImageGenerator';
 import { MisIdeas } from './pages/ClientDashboard/MisIdeas';
-import Calendar  from './pages/ClientDashboard/Calendar';
 import { SocialAccounts } from './pages/ClientDashboard/SocialAccounts';
 import { Profile } from './pages/ClientDashboard/Profile';
 import  VideoStorytelling from './pages/ClientDashboard/VideoStorytelling';
@@ -25,6 +23,7 @@ import { useToast } from './components/Toast';
 import { Toaster } from 'sonner';
 import AgentsPage from '@/pages/AgentPage';
 import { MisStorytelling } from './pages/ClientDashboard/MisStoryTelling';
+import ImageGeneratorPage from './pages/ImageGeneratorPage';
 
 
 function App() {
@@ -71,7 +70,7 @@ function App() {
             <Route index element={<Dashboard />} />
             <Route path="/dashboard/agentes" element={<AgentsPage />} />
             <Route path="/dashboard/content-generator" element={<ContentGenerator />} />
-            <Route path="/dashboard/imagen-generator" element={<ImageGenerator />} />
+            <Route path="/dashboard/imagen-generator" element={<ImageGeneratorPage />} />
             <Route path="/dashboard/mis-ideas" element={<MisIdeas />} />
             <Route path="/dashboard/social-accounts" element={<SocialAccounts />} />
             <Route path="/dashboard/profile" element={<Profile />} />

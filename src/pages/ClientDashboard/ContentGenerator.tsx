@@ -10,6 +10,8 @@ import { ContentIdea } from '../../types/content';
 import { generateIdeas, generateIdeaImage } from '../../services/contentApi';
 import { IdeaCard } from '@/components/ClientDashboard/IdeaCard';
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+
 export const ContentGenerator: React.FC = () => {
   const user = useUserStore((state) => state.user);
   const { selectedAgent } = useAgentStore();
@@ -23,6 +25,74 @@ export const ContentGenerator: React.FC = () => {
   const [downloadingImage, setDownloadingImage] = useState<boolean>(false);
   const [showAgentSelection, setShowAgentSelection] = useState<boolean>(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const authToken = localStorage.getItem('token');
+  const { user: authUser } = useUserStore();
+  const id = authUser.id;
+  const [agents, setAgents] = useState<any[]>([]);
+  const [loadingAgents, setLoadingAgents] = useState(true);
+
+  // Efecto para cargar agentes del usuario
+  useEffect(() => {
+    const fetchAgents = async () => {
+      try {
+        setLoadingAgents(true);
+        const url = `${API_BASE_URL}/agents/${id}`;
+        
+        const response = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error(`Error HTTP: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const loadedAgents = data.data || [];
+        setAgents(loadedAgents);
+        
+        // Auto-select agent 687ef255e84bb0747617f4c4 if available
+        const defaultAgent = loadedAgents.find(
+          (agent: any) => agent._id === '687ef255e84bb0747617f4c4' || agent.id === '687ef255e84bb0747617f4c4'
+        );
+        if (defaultAgent && !selectedAgent) {
+          useAgentStore.getState().selectAgent(defaultAgent._id || defaultAgent.id);
+        }
+      } catch (error) {
+        console.error("Error fetching agents:", error);
+        toast.error("Error al cargar agentes");
+      } finally {
+        setLoadingAgents(false);
+      }
+    };
+
+    if (id) fetchAgents();
+  }, [id, authToken, selectedAgent]);
+
+  // Handle close agent selection modal
+  React.useEffect(() => {
+    const handleCloseModal = () => {
+      setShowAgentSelection(false);
+    };
+
+    document.addEventListener('close-agent-selection', handleCloseModal);
+    return () => {
+      document.removeEventListener('close-agent-selection', handleCloseModal);
+    };
+  }, []);
+
+  // Ensure agent 687ef255e84bb0747617f4c4 is always visible by default
+  React.useEffect(() => {
+    if (agents.length > 0) {
+      const defaultAgent = agents.find(
+        (agent: any) => agent._id === '687ef255e84bb0747617f4c4' || agent.id === '687ef255e84bb0747617f4c4'
+      );
+      if (defaultAgent && !selectedAgent) {
+        useAgentStore.getState().selectAgent(defaultAgent._id || defaultAgent.id);
+      }
+    }
+  }, [agents, selectedAgent]);
 
   // Formik configuration
   const formik = useFormik({
@@ -56,14 +126,11 @@ export const ContentGenerator: React.FC = () => {
     }
 
     try {
-      // Llamada directa a la API
       const ideasArray = await generateIdeas(values.topic.trim(), values.provider);
       
       if (isRegenerating) {
-        // Agregar nuevas ideas a las existentes
         setIdeas(prev => [...prev, ...ideasArray]);
       } else {
-        // Reemplazar completamente las ideas
         setIdeas(ideasArray);
       }
 
@@ -73,11 +140,8 @@ export const ContentGenerator: React.FC = () => {
       
     } catch (err: any) {
       console.error('Error generating ideas:', err);
-      
-      // Manejar errores de la API
       const errorMessage = err.response?.data?.message 
         || 'Error al generar ideas. Intenta nuevamente.';
-      
       toast.error(errorMessage);
     } finally {
       setIsGenerating(false);
@@ -85,16 +149,10 @@ export const ContentGenerator: React.FC = () => {
     }
   };
 
-
-
   const handleGenerateImage = async (ideaId: string) => {
     setImageLoading(prev => ({ ...prev, [ideaId]: true }));
     try {
-      // Llamada directa a la API para generar imagen
       const { url } = await generateIdeaImage(ideaId);
-      
-   
-
       toast.success('Imagen generada con éxito!');
     } catch (err: any) {
       console.error('Error generating image:', err);
@@ -259,8 +317,6 @@ export const ContentGenerator: React.FC = () => {
                 <Sparkles className={`h-5 w-5 ${isGenerating ? 'animate-spin' : ''}`} />
                 <span>{isGenerating ? 'Generando...' : 'Generar Ideas'}</span>
               </button>
-              
-            
             </div>
           </div>
         </div>
@@ -302,8 +358,8 @@ export const ContentGenerator: React.FC = () => {
           </div>
 
           {/* Right Panel - iPhone Preview */}
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold text-gray-900">Vista Previa</h3>
+          <div className="space-y-4 h-auto">
+            <h3 className="text-xl font-bold text-gray-90 " >Vista Previa</h3>
             <div className="flex justify-center">
               <div className="bg-gray-800 border-[14px] border-gray-800 rounded-[2.5rem] h-[600px] w-[300px] shadow-xl">
                 <div className="bg-white rounded-[2rem] h-full w-full overflow-hidden">
@@ -336,7 +392,7 @@ export const ContentGenerator: React.FC = () => {
                   </div>
 
                   {/* Content Section */}
-                  <div className="p-4">
+                  <div className="p-4 h-auto">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex space-x-4">
                         <span className="text-gray-900">❤️</span>
@@ -346,13 +402,13 @@ export const ContentGenerator: React.FC = () => {
                       <span className="text-gray-900">🔖</span>
                     </div>
                     
-                    <div className="text-sm">
+                    <div className="text-sm h-auto">
                       <span className="font-semibold">{user?.businessInfo?.name || 'Tu Negocio'}</span>
-                      <p className="text-gray-900 mt-1 whitespace-pre-line">
+                      <p className="text-gray-900 mt-1 whitespace-pre-line h-auto">
                         {selectedIdea?.content || 'Selecciona una idea para ver el contenido'}
                       </p>
                       {selectedIdea?.hashtags && (
-                        <p className="text-blue-500 mt-2 text-xs">
+                        <p className="text-blue-500 mt-2 text-xs h-auto">
                           {selectedIdea.hashtags.map(tag => `#${tag}`).join(' ')}
                         </p>
                       )}
@@ -376,11 +432,7 @@ export const ContentGenerator: React.FC = () => {
                   </button>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-2">
-                  <button className="bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-600 transition-colors">
-                    Programar
-                  </button>
-                </div>
+               
                 
                 {selectedIdea.media && selectedIdea.media.find(m => m.type === 'image')?.url && (
                   <button
@@ -412,24 +464,48 @@ export const ContentGenerator: React.FC = () => {
         </div>
       )}
     
-      {/* Agent Selection */}
+      {/* Agente de Contenido - Siempre visible */}
       <div className="bg-white p-6 rounded-xl shadow-md">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-bold text-gray-900 mb-1">Agente de Contenido</h2>
-            <p className="text-sm text-gray-600">
-              {selectedAgent 
-                ? `Usando: ${selectedAgent.name} (${selectedAgent.personality})`
-                : 'Selecciona un agente para personalizar tu contenido'
-              }
-            </p>
+            {selectedAgent ? (
+              <div className="flex items-center space-x-3">
+                <img 
+                  src={selectedAgent.avatar} 
+                  alt={selectedAgent.name} 
+                  className="w-8 h-8 rounded-full"
+                />
+                <div>
+                  <p className="text-sm font-medium text-gray-900">{selectedAgent.name}</p>
+                  {selectedAgent.communicationStyle?.personality && (
+                    <p className="text-xs text-gray-600">{selectedAgent.communicationStyle.personality}</p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-gray-600">
+                {loadingAgents ? 'Cargando agente predeterminado...' : 'Cargando agente...'}
+              </p>
+            )}
           </div>
-          <button
-            onClick={() => setShowAgentSelection(true)}
-            className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-600 transition-colors"
-          >
-            {selectedAgent ? 'Cambiar Agente' : 'Seleccionar Agente'}
-          </button>
+          
+          {loadingAgents ? (
+            <div className="flex items-center">
+              <svg className="animate-spin h-5 w-5 text-purple-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </div>
+          ) : (
+            <button
+              onClick={() => setShowAgentSelection(true)}
+              className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-600 transition-colors disabled:opacity-50"
+              disabled={agents.length === 0}
+            >
+              Cambiar Agente
+            </button>
+          )}
         </div>
       </div>
 
@@ -439,7 +515,7 @@ export const ContentGenerator: React.FC = () => {
           <div className="bg-white rounded-xl max-w-4xl w-full max-h-[80vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-2xl font-bold text-gray-900">Selecciona tu Agente</h2>
+                <h2 className="text-2xl font-bold text-gray-900">Cambiar Agente</h2>
                 <button
                   onClick={() => setShowAgentSelection(false)}
                   className="text-gray-400 hover:text-gray-600"
@@ -449,7 +525,13 @@ export const ContentGenerator: React.FC = () => {
                   </svg>
                 </button>
               </div>
-              <AgentSelection />
+              {agents && agents.length > 0 ? (
+                <AgentSelection agentes={agents} />
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-gray-500">No tienes agentes disponibles</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
