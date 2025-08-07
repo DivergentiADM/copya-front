@@ -37,6 +37,7 @@ export const ContentGenerator: React.FC = () => {
       try {
         setLoadingAgents(true);
         const url = `${API_BASE_URL}/agents/${id}`;
+        console.log('Fetching from URL:', url);
         
         const response = await fetch(url, {
           headers: {
@@ -49,15 +50,26 @@ export const ContentGenerator: React.FC = () => {
         }
 
         const data = await response.json();
+        console.log('Response data:', data);
         const loadedAgents = data.data || [];
+        console.log('Setting agents:', loadedAgents);
         setAgents(loadedAgents);
+        
+        // Also update the agent store
+        useAgentStore.setState({ agents: loadedAgents });
         
         // Auto-select agent 687ef255e84bb0747617f4c4 if available
         const defaultAgent = loadedAgents.find(
           (agent: any) => agent._id === '687ef255e84bb0747617f4c4' || agent.id === '687ef255e84bb0747617f4c4'
         );
+        console.log('Found default agent:', defaultAgent);
         if (defaultAgent && !selectedAgent) {
-          useAgentStore.getState().selectAgent(defaultAgent._id || defaultAgent.id);
+          console.log('Setting default agent directly:', defaultAgent);
+          // Set the selected agent directly without using the store's selectAgent
+          useAgentStore.setState({ selectedAgent: defaultAgent });
+        } else if (!defaultAgent) {
+          console.log('Agent 687ef255e84bb0747617f4c4 not found in loaded agents');
+          console.log('Available agents:', loadedAgents.map((a: any) => a._id || a.id));
         }
       } catch (error) {
         console.error("Error fetching agents:", error);
@@ -67,6 +79,7 @@ export const ContentGenerator: React.FC = () => {
       }
     };
 
+    console.log('Triggering fetchAgents, id:', id);
     if (id) fetchAgents();
   }, [id, authToken, selectedAgent]);
 
@@ -84,11 +97,17 @@ export const ContentGenerator: React.FC = () => {
 
   // Ensure agent 687ef255e84bb0747617f4c4 is always visible by default
   React.useEffect(() => {
+    console.log('Agents loaded:', agents);
+    console.log('Selected agent:', selectedAgent);
+    console.log('Loading agents:', loadingAgents);
+    
     if (agents.length > 0) {
       const defaultAgent = agents.find(
         (agent: any) => agent._id === '687ef255e84bb0747617f4c4' || agent.id === '687ef255e84bb0747617f4c4'
       );
+      console.log('Default agent found:', defaultAgent);
       if (defaultAgent && !selectedAgent) {
+        console.log('Setting default agent:', defaultAgent);
         useAgentStore.getState().selectAgent(defaultAgent._id || defaultAgent.id);
       }
     }
