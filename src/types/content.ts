@@ -8,11 +8,7 @@ export interface ContentIdea {
   platforms: ('instagram' | 'facebook' | 'linkedin')[];
   status: 'draft' | 'approved' | 'scheduled' | 'published' | 'archived';
   isUsed: boolean;
-  media: {
-    type: 'image' | 'video' | 'gif';
-    url: string;
-    filename?: string;
-  }[];
+  imageUrl:string,
   metrics: {
     likes: number;
     comments: number;

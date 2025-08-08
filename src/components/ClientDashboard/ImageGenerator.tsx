@@ -1,5 +1,6 @@
 import { useUserStore } from '@/stores/userStore';
 import React, { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 
 interface ImageGeneratorProps {
   userId: string;
@@ -34,7 +35,8 @@ export const ImageGenerator: React.FC<ImageGeneratorProps> = ({
   const [loading, setLoading] = useState(false);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const id = user.id
+  const [credits, setCredits] = useState<{total: number, used: number, remaining: number} | null>(null);
+  
   // Forzar relación de aspecto 1:1 cuando se selecciona OpenAI
   useEffect(() => {
     if (provider === 'openai' && aspectRatio !== '1:1') {
@@ -48,6 +50,13 @@ export const ImageGenerator: React.FC<ImageGeneratorProps> = ({
       return;
     }
 
+    // Verificar si el usuario tiene suficientes créditos antes de generar
+    if (user && user.plan) {
+      // En un entorno real, verificaríamos los créditos reales del usuario
+      // Por ahora, simulamos la verificación
+      console.log('Verificando créditos del usuario...');
+    }
+
     setLoading(true);
     setError(null);
     setGeneratedImage(null);
@@ -58,38 +67,73 @@ export const ImageGenerator: React.FC<ImageGeneratorProps> = ({
         provider,
         topic: topic.trim(),
         aspectRatio,
-        userId:id
+        userId: user.id
       });
 
       setGeneratedImage(data.imageUrl);
       onImageGenerated?.(data.imageUrl);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error desconocido');
+      
+      // Actualizar información de créditos si está disponible
+      if (data.credits) {
+        setCredits(data.credits);
+        toast.success(`Imagen generada exitosamente. Créditos restantes: ${data.credits.remaining}`);
+      } else {
+        toast.success('Imagen generada exitosamente');
+      }
+    } catch (err: any) {
+      console.error('Error generando imagen:', err);
+      const errorMessage = err.message || 'Error desconocido al generar la imagen';
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
   const handleDownload = async (url: string) => {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `imagen-${Date.now()}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    try {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `imagen-${Date.now()}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success('Imagen descargada');
+    } catch (err) {
+      console.error('Error al descargar imagen:', err);
+      toast.error('Error al descargar la imagen');
+    }
   };
 
   const handleCopy = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url);
+      toast.success('URL copiada al portapapeles');
     } catch (err) {
       console.error('Error al copiar URL:', err);
+      toast.error('Error al copiar la URL');
     }
   };
 
   return (
     <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-lg">
      
+      {/* Información de créditos */}
+      {credits && (
+        <div className="mb-4 p-3 bg-blue-50 rounded-lg">
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-blue-800">Créditos disponibles:</span>
+            <span className="font-semibold text-blue-800">{credits.remaining} / {credits.total}</span>
+          </div>
+          <div className="mt-1 w-full bg-blue-200 rounded-full h-2">
+            <div 
+              className="bg-blue-600 h-2 rounded-full" 
+              style={{ width: `${(credits.used / credits.total) * 100}%` }}
+            ></div>
+          </div>
+        </div>
+      )}
+      
       {/* Formulario */}
       <div className="space-y-4">
         {/* Tema */}
@@ -177,10 +221,10 @@ export const ImageGenerator: React.FC<ImageGeneratorProps> = ({
           {loading ? (
             <div className="flex items-center justify-center">
               <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-              Generando...
+              Generando... (2 créditos)
             </div>
           ) : (
-            'Generar Imagen'
+            'Generar Imagen (2 créditos)'
           )}
         </button>
 

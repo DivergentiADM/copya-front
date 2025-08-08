@@ -24,6 +24,7 @@ import { Toaster } from 'sonner';
 import AgentsPage from '@/pages/AgentPage';
 import { MisStorytelling } from './pages/ClientDashboard/MisStoryTelling';
 import ImageGeneratorPage from './pages/ImageGeneratorPage';
+import ImagesPage from './pages/ClientDashboard/ImagesPage';
 
 
 function App() {
@@ -71,6 +72,7 @@ function App() {
             <Route path="/dashboard/agentes" element={<AgentsPage />} />
             <Route path="/dashboard/content-generator" element={<ContentGenerator />} />
             <Route path="/dashboard/imagen-generator" element={<ImageGeneratorPage />} />
+            <Route path="/dashboard/mis-imagenes" element={<ImagesPage />} />
             <Route path="/dashboard/mis-ideas" element={<MisIdeas />} />
             <Route path="/dashboard/social-accounts" element={<SocialAccounts />} />
             <Route path="/dashboard/profile" element={<Profile />} />

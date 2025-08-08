@@ -16,8 +16,6 @@ export const EnhancedContentCard: React.FC<EnhancedContentCardProps> = ({
   idea,
   onGenerateImage,
   onDownloadImage,
-  onPublishNow,
-  onSchedule,
   onEdit,
   isGeneratingImage
 }) => {
@@ -25,8 +23,9 @@ export const EnhancedContentCard: React.FC<EnhancedContentCardProps> = ({
   const [selectedPlatform, setSelectedPlatform] = useState<string>('instagram');
   const [copied, setCopied] = useState(false);
 
-  const imageMedia = idea.media?.filter(m => m.type === 'image') || [];
-  const hasImages = imageMedia.length > 0;
+  const imageMedia = idea.imageUrl
+  const hasImages = Boolean(idea.imageUrl && idea.imageUrl.trim());
+
 
   const handleGenerateImage = () => {
     onGenerateImage(idea._id);
@@ -88,13 +87,7 @@ export const EnhancedContentCard: React.FC<EnhancedContentCardProps> = ({
             >
               <Edit3 size={16} />
             </button>
-            <button
-              onClick={() => onDuplicate(idea._id)}
-              className="p-2 text-gray-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
-              title="Duplicar idea"
-            >
-              <Copy size={16} />
-            </button>
+          
           </div>
         </div>
       </div>
@@ -112,16 +105,7 @@ export const EnhancedContentCard: React.FC<EnhancedContentCardProps> = ({
           >
             Vista Previa
           </button>
-          <button
-            onClick={() => setActiveTab('platforms')}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === 'platforms'
-                ? 'border-purple-500 text-purple-600'
-                : 'border-transparent text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            Plataformas
-          </button>
+         
          
         </div>
       </div>
@@ -138,6 +122,9 @@ export const EnhancedContentCard: React.FC<EnhancedContentCardProps> = ({
                     <p className="text-sm font-medium text-gray-700">Imagen disponible</p>
                     <p className="text-xs text-gray-500">Las imágenes son temporales y expiran en 1 hora</p>
                   </div>
+                  <img
+                      src={hasImages.imageUrl}
+                  />
                   <button
                     onClick={() => handleDownloadImage(imageMedia[0].url, idea.title)}
                     className="bg-purple-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-purple-600 transition-colors flex items-center gap-1"
@@ -196,22 +183,8 @@ export const EnhancedContentCard: React.FC<EnhancedContentCardProps> = ({
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="flex gap-2">
-              <button
-                onClick={() => onPublishNow(idea._id)}
-                className="flex-1 bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-600 transition-colors"
-              >
-                Publicar Ahora
-              </button>
-              <button
-                onClick={() => onSchedule(idea._id)}
-                className="flex-1 bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-600 transition-colors"
-              >
-                <Calendar className="inline w-4 h-4 mr-1" />
-                Programar
-              </button>
-            </div>
+          
+          
           </div>
         )}
 
