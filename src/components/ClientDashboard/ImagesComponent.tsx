@@ -3,6 +3,14 @@ import { Box } from '@/components/ui/box';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 
+interface ImageData {
+  id: string;
+  url: string;
+  createdAt: string;
+  generatedBy: string; // Provider information
+  prompt: string;
+}
+
 interface ImageComponentProps {
   userId: string;
   fechaInicio: string; // Formato esperado: YYYY-MM-DD
@@ -14,9 +22,10 @@ const ImageComponent: React.FC<ImageComponentProps> = ({
   fechaInicio, 
   fechaFin 
 }) => {
-  const [images, setImages] = useState<Array<{url: string, createdAt: string}>>([]);
+  const [images, setImages] = useState<ImageData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState<ImageData | null>(null);
 
   useEffect(() => {
     const fetchImages = async () => {
@@ -46,9 +55,11 @@ const ImageComponent: React.FC<ImageComponentProps> = ({
         if (data.success && data.data && data.data.images) {
           // Mapear las imágenes a un formato más usable
           const formattedImages = data.data.images.map((img: any) => ({
+            id: img._id || img.id,
             url: img.imageUrl || img.url,
             createdAt: img.createdAt,
-            id: img._id || img.id
+            generatedBy: img.generatedBy || 'unknown',
+            prompt: img.prompt || ''
           }));
           setImages(formattedImages);
         } else {
@@ -71,6 +82,26 @@ const ImageComponent: React.FC<ImageComponentProps> = ({
     setImages([]);
     setError(null);
     setLoading(true);
+  };
+
+  const handleImageClick = (image: ImageData) => {
+    setSelectedImage(image);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedImage(null);
+  };
+
+  const handleDownload = (imageUrl: string, prompt: string) => {
+    // Create a temporary link to download the image
+    const link = document.createElement('a');
+    link.href = imageUrl;
+    // Create filename from prompt (sanitize it)
+    const sanitizedPrompt = prompt.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30);
+    link.download = `imagen_${sanitizedPrompt || 'generated'}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   if (!userId || !fechaInicio || !fechaFin) {
@@ -114,16 +145,27 @@ const ImageComponent: React.FC<ImageComponentProps> = ({
             <Text className="text-text-primary font-medium">
               Imágenes generadas ({fechaInicio} - {fechaFin})
             </Text>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {images.map((image, index) => (
-                <div key={image.id || index} className="flex flex-col gap-2">
-                  <img 
-                    src={image.url} 
-                    alt={`Imagen generada ${index + 1}`}
-                    className="rounded-lg object-cover w-full h-48 border border-border-light"
-                  />
-                  <Text className="text-text-secondary text-xs text-center">
-                    {new Date(image.createdAt).toLocaleDateString()}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              {images.map((image) => (
+                <div 
+                  key={image.id} 
+                  className="flex flex-col gap-2 cursor-pointer group"
+                  onClick={() => handleImageClick(image)}
+                >
+                  <div className="relative overflow-hidden rounded-lg border border-border-light">
+                    <img 
+                      src={image.url} 
+                      alt={`Imagen generada con ${image.generatedBy}`}
+                      className="object-cover w-full h-32 transition-transform duration-200 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-200 flex items-center justify-center">
+                      <span className="opacity-0 group-hover:opacity-100 text-white font-medium text-sm transition-opacity duration-200">
+                        Ver
+                      </span>
+                    </div>
+                  </div>
+                  <Text className="text-text-secondary text-xs text-center bg-surface-100 py-1 px-2 rounded">
+                    {image.generatedBy}
                   </Text>
                 </div>
               ))}
@@ -139,6 +181,53 @@ const ImageComponent: React.FC<ImageComponentProps> = ({
           </div>
         )}
       </div>
+
+      {/* Modal for full image view */}
+      {selectedImage && (
+        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+          <div className="bg-surface-50 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="flex justify-between items-center p-4 border-b border-border-light">
+              <Text className="text-text-primary font-medium">
+                Imagen generada con {selectedImage.generatedBy}
+              </Text>
+              <button 
+                onClick={handleCloseModal}
+                className="text-text-tertiary hover:text-text-secondary p-1 rounded-full hover:bg-surface-200"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <div className="flex-1 overflow-auto p-4 flex justify-center">
+              <img 
+                src={selectedImage.url} 
+                alt={`Imagen generada con ${selectedImage.generatedBy}`}
+                className="max-w-full max-h-[70vh] object-contain"
+              />
+            </div>
+            
+            <div className="p-4 border-t border-border-light flex flex-col sm:flex-row gap-3 justify-between items-center">
+              <Text className="text-text-secondary text-sm truncate max-w-full">
+                {selectedImage.prompt}
+              </Text>
+              <div className="flex gap-2">
+                <Button 
+                  className="bg-neutral-300 hover:bg-neutral-400 text-text-primary px-4 py-2 rounded-md transition-colors"
+                  onClick={() => handleDownload(selectedImage.url, selectedImage.prompt)}
+                >
+                  Descargar
+                </Button>
+                <Button 
+                  className="bg-primary-500 hover:bg-primary-600 text-surface-50 px-4 py-2 rounded-md transition-colors"
+                  onClick={handleCloseModal}
+                >
+                  Cerrar
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </Box>
   );
 };
