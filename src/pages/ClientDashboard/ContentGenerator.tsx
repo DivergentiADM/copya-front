@@ -168,18 +168,63 @@ export const ContentGenerator: React.FC = () => {
     }
   };
 
-  const handleGenerateImage = async (ideaId: string) => {
-    setImageLoading(prev => ({ ...prev, [ideaId]: true }));
+
+  const updateIdeaWithImage = async (ideaId: string, imageUrl: string) => {
     try {
-      const { url } = await generateIdeaImage(ideaId);
-      toast.success('Imagen generada con éxito!');
-    } catch (err: any) {
-      console.error('Error generating image:', err);
-      const errorMessage = err.response?.data?.message 
-        || 'Error al generar la imagen. Intenta nuevamente.';
-      toast.error(errorMessage);
-    } finally {
-      setImageLoading(prev => ({ ...prev, [ideaId]: false }));
+      const response = await fetch(`${API_BASE_URL}/content/content/${ideaId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          imageUrl: imageUrl
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Error al actualizar la idea');
+      }
+
+      const updatedIdea = await response.json();
+      console.log('Idea actualizada en el backend:', updatedIdea);
+      return updatedIdea;
+    } catch (error) {
+      console.error('Error actualizando idea:', error);
+      toast.error('Error al guardar la imagen en la idea');
+    }
+  };
+
+  const handleImageGenerated = async (ideaId: string, imageUrl: string) => {
+    console.log('Generando imagen para idea:', ideaId, 'URL:', imageUrl);
+    
+    // Actualizar primero en el backend
+    const updatedIdea = await updateIdeaWithImage(ideaId, imageUrl);
+    
+    if (updatedIdea) {
+      // Actualizar en el estado local
+      setIdeas(prevIdeas => 
+        prevIdeas.map(idea => 
+          idea._id === ideaId 
+            ? { 
+                ...idea, 
+                imageUrl: imageUrl
+              }
+            : idea
+        )
+      );
+      
+      // Si la idea seleccionada es la misma, actualizarla también
+      if (selectedIdea && selectedIdea._id === ideaId) {
+        setSelectedIdea(prevSelected => 
+          prevSelected ? {
+            ...prevSelected,
+            imageUrl: imageUrl
+          } : null
+        );
+      }
+      
+      toast.success('Imagen guardada en la idea');
     }
   };
 
@@ -368,9 +413,9 @@ export const ContentGenerator: React.FC = () => {
                   isSelected={selectedIdea?._id === idea._id}
                   isGeneratingImage={imageLoading[idea._id]}
                   onSelect={() => setSelectedIdea(idea)}
-                  onGenerateImage={() => handleGenerateImage(idea._id)}
                   onPublishNow={() => console.log('Publicar ahora')}
                   onSchedule={() => console.log('Programar')}
+                  onImageGenerated={(imageUrl, ideaId) => handleImageGenerated(ideaId || idea._id, imageUrl)}
                 />
               ))}
             </div>
@@ -396,9 +441,9 @@ export const ContentGenerator: React.FC = () => {
 
                   {/* Image Section */}
                   <div className="aspect-square bg-gray-100 flex items-center justify-center">
-                    {selectedIdea?.media && selectedIdea.media.length > 0 ? (
+                    {selectedIdea?.imageUrl ? (
                       <img 
-                        src={selectedIdea.media.find(m => m.type === 'image')?.url}
+                        src={selectedIdea.imageUrl}
                         alt="Generated content" 
                         className="w-full h-full object-cover"
                       />
@@ -453,9 +498,9 @@ export const ContentGenerator: React.FC = () => {
                 
                
                 
-                {selectedIdea.media && selectedIdea.media.find(m => m.type === 'image')?.url && (
+                {selectedIdea.imageUrl && (
                   <button
-                    onClick={() => handleDownloadImage(selectedIdea.media.find(m => m.type === 'image')?.url, selectedIdea.title)}
+                    onClick={() => handleDownloadImage(selectedIdea.imageUrl, selectedIdea.title)}
                     disabled={downloadingImage}
                     className="w-full flex items-center justify-center space-x-2 bg-purple-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >

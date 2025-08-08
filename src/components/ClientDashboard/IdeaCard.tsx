@@ -18,6 +18,7 @@ interface IdeaCardProps {
   onPublishNow: () => void;
   onSchedule: () => void;
   onGenerateImage: () => void;
+  onImageGenerated?: (imageUrl: string, ideaId?: string) => void;
 }
 
 const PlatformTag = ({ platform }: { platform: string }) => {
@@ -69,10 +70,8 @@ const ContentPreview = ({ content }: { content: string }) => {
 export const IdeaCard: React.FC<IdeaCardProps> = ({
   idea,
   isSelected,
-  isGeneratingImage,
   onSelect,
-  onSchedule,
-  onGenerateImage
+ onImageGenerated,
 }) => {
   return (
     <div 
@@ -141,11 +140,12 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({
      {/* Sección de acciones */}
       <div className="px-4 pb-4 grid grid-cols-3 gap-3">
         <ImageGeneratorDialog
+          topic={idea.title}
           onImageGenerated={(imageUrl) => {
-            // Aquí manejas la imagen generada
-            console.log("Imagen generada:", imageUrl);
-            // Ejemplo: actualizar un estado en el componente padre
-            // setGeneratedImageUrl(imageUrl);
+            console.log('Callback desde IdeaCard:', idea._id, imageUrl);
+            if (onImageGenerated) {
+              onImageGenerated(imageUrl, idea._id);
+            }
           }}
         />
       </div>

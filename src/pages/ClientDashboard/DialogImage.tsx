@@ -6,6 +6,7 @@ import { SparklesIcon } from '@heroicons/react/24/outline';
 
 interface ImageGeneratorProps {
   onImageGenerated?: (imageUrl: string) => void;
+  topic?: string;
 }
 
 interface AspectRatio {
@@ -27,11 +28,12 @@ const PROVIDERS = [
 ];
 
 export const ImageGeneratorDialog: React.FC<ImageGeneratorProps> = ({ 
-  onImageGenerated 
+  onImageGenerated,
+  topic
 }) => {
   const user = useUserStore((state) => state.user);
   const [open, setOpen] = useState(false);
-  const [topic, setTopic] = useState('');
+  const [topicValue, setTopicValue] = useState(topic || '');
   const [aspectRatio, setAspectRatio] = useState('1:1');
   const [provider, setProvider] = useState<'gemini' | 'openai'>('gemini');
   const [loading, setLoading] = useState(false);
@@ -66,7 +68,7 @@ export const ImageGeneratorDialog: React.FC<ImageGeneratorProps> = ({
   };
 
   const handleGenerate = async () => {
-    if (!topic.trim()) {
+    if (!topicValue.trim()) {
       setError('Por favor ingresa un tema para la imagen');
       return;
     }
@@ -80,7 +82,7 @@ export const ImageGeneratorDialog: React.FC<ImageGeneratorProps> = ({
       const { ImageService } = await import('../../services/imageService');
       const data = await ImageService.generateImage({
         provider,
-        topic: topic.trim(),
+        topic: topicValue.trim(),
         aspectRatio,
         userId: id
       });
@@ -114,7 +116,7 @@ export const ImageGeneratorDialog: React.FC<ImageGeneratorProps> = ({
   };
 
   const resetDialog = () => {
-    setTopic('');
+    setTopicValue(topic || '');
     setAspectRatio('1:1');
     setProvider('gemini');
     setGeneratedImage(null);
@@ -176,8 +178,8 @@ export const ImageGeneratorDialog: React.FC<ImageGeneratorProps> = ({
                   ¿Qué imagen deseas crear?
                 </label>
                 <textarea
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
+                  value={topicValue}
+                  onChange={(e) => setTopicValue(e.target.value)}
                   placeholder="Ej: Un gato astronauta en el espacio"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={3}
@@ -273,7 +275,7 @@ export const ImageGeneratorDialog: React.FC<ImageGeneratorProps> = ({
                 <div className="border border-gray-200 rounded-lg overflow-hidden">
                   <img
                     src={generatedImage}
-                    alt={topic}
+                    alt={topicValue}
                     className="w-full h-auto"
                     style={{ aspectRatio: aspectRatio.replace(':', '/') }}
                   />
